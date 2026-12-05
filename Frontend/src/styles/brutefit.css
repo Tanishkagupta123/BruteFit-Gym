@@ -1,0 +1,456 @@
+:root {
+  --brute-black: #050505;
+  --brute-lime: #b6ff00;
+  --brute-concrete-white: #e7e7e4;
+  --brute-white: #ffffff;
+  --brute-dark-grey: #292929;
+  --brute-concrete-grey: #d6d6d2;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  html {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: var(--brute-black);
+    color: var(--brute-white);
+    scroll-behavior: smooth;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #050505;
+    border-left: 2px solid #292929;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #292929;
+    border: 2px solid #050505;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #b6ff00;
+  }
+}
+
+.font-display {
+  font-family: "Anton", "Oswald", Impact, sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.font-condensed {
+  font-family: "Oswald", "Anton", sans-serif;
+}
+
+/* Industrial concrete surface matching BRUTE|FIT reference */
+.bg-concrete {
+  background-color: #e7e7e4;
+  background-image:
+    radial-gradient(rgba(5, 5, 5, 0.06) 1px, transparent 0),
+    radial-gradient(rgba(5, 5, 5, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+  color: #050505;
+}
+
+.bg-concrete-alt {
+  background-color: #d6d6d2;
+  background-image: radial-gradient(rgba(5, 5, 5, 0.065) 1px, transparent 0);
+  background-size: 20px 20px;
+  color: #050505;
+}
+
+/* Neo-Brutalist Borders & Hard Shadows */
+.brute-border {
+  border: 4px solid #050505;
+}
+
+.brute-border-2 {
+  border: 2px solid #050505;
+}
+
+.brute-border-lime {
+  border: 3px solid #b6ff00;
+}
+
+.brute-shadow {
+  box-shadow: 5px 5px 0 #050505;
+}
+
+.brute-shadow-sm {
+  box-shadow: 3px 3px 0 #050505;
+}
+
+.brute-shadow-lime {
+  box-shadow: 5px 5px 0 #b6ff00;
+}
+
+/* Angular Skewed CTAs & Smooth ::before / ::after Open-Corner -> Closed-Box Hover */
+.brute-angle {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+
+.brute-angle-both {
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.brute-angle,
+.brute-angle-both,
+.brute-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.28s ease,
+    color 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+/* Solid CTA & BruteButton ::before (top edge lock + diagonal sheen) & ::after (bottom edge lock) */
+.brute-angle::before,
+.brute-angle-both::before,
+.brute-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(182, 255, 0, 0.2) 34%,
+    rgba(255, 255, 255, 0.48) 50%,
+    rgba(182, 255, 0, 0.2) 66%,
+    transparent 100%
+  );
+  transform: translate3d(-120%, 0, 0);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.brute-angle::after,
+.brute-angle-both::after,
+.brute-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg, #b6ff00 0%, #ffffff 50%, #b6ff00 100%);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.brute-angle:hover,
+.brute-angle:focus-visible,
+.brute-angle-both:hover,
+.brute-angle-both:focus-visible,
+.brute-btn:hover,
+.brute-btn:focus-visible {
+  transform: translate3d(0, -2px, 0);
+}
+
+.brute-angle:active,
+.brute-angle-both:active,
+.brute-btn:active {
+  transform: translate3d(0, 1px, 0);
+}
+
+.brute-angle:hover::before,
+.brute-angle:focus-visible::before,
+.brute-angle-both:hover::before,
+.brute-angle-both:focus-visible::before,
+.brute-btn:hover::before,
+.brute-btn:focus-visible::before {
+  transform: translate3d(120%, 0, 0);
+}
+
+.brute-angle:hover::after,
+.brute-angle:focus-visible::after,
+.brute-angle-both:hover::after,
+.brute-angle-both:focus-visible::after,
+.brute-btn:hover::after,
+.brute-btn:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Outlined CTA Corner Brackets (EXPLORE MEMBERSHIPS, BOOK FREE TRIAL, CALL NOW, etc.)
+   Exact reference effect:
+   Normal -> Top-Left (┌) ::before & Bottom-Right (┘) ::after corner brackets cleanly open.
+   Hover  -> Both expand smoothly in width & height (26px/14px -> 100%) to seal the entire box. */
+.brute-angle-outline-white,
+.brute-angle-outline-lime {
+  clip-path: none;
+  overflow: visible;
+  background-color: rgba(5, 5, 5, 0.78);
+  padding-inline: 1.85rem;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.28s ease,
+    color 0.28s ease,
+    box-shadow 0.32s ease;
+}
+
+.brute-angle-outline-white {
+  color: #ffffff;
+}
+
+.brute-angle-outline-lime {
+  color: #b6ff00;
+}
+
+.brute-angle-outline-white::before,
+.brute-angle-outline-lime::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+  width: 28px;
+  height: 14px;
+  z-index: 1;
+  pointer-events: none;
+  box-sizing: border-box;
+  background: transparent;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: none;
+  border-bottom: none;
+  transform: none;
+  transition:
+    width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease;
+}
+
+.brute-angle-outline-white::after,
+.brute-angle-outline-lime::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  top: auto;
+  left: auto;
+  width: 28px;
+  height: 14px;
+  z-index: 1;
+  pointer-events: none;
+  box-sizing: border-box;
+  background: transparent;
+  border-bottom: 2px solid #ffffff;
+  border-right: 2px solid #ffffff;
+  border-top: none;
+  border-left: none;
+  transform: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  transition:
+    width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease;
+}
+
+.brute-angle-outline-lime::before {
+  border-top-color: #b6ff00;
+  border-left-color: #b6ff00;
+}
+
+.brute-angle-outline-lime::after {
+  border-bottom-color: #b6ff00;
+  border-right-color: #b6ff00;
+}
+
+.brute-angle-outline-white:hover,
+.brute-angle-outline-white:focus-visible {
+  color: #b6ff00;
+  background-color: rgba(182, 255, 0, 0.1);
+  box-shadow: 0 0 18px rgba(182, 255, 0, 0.22);
+}
+
+.brute-angle-outline-lime:hover,
+.brute-angle-outline-lime:focus-visible {
+  color: #050505;
+  background-color: #b6ff00;
+  box-shadow: 0 0 20px rgba(182, 255, 0, 0.35);
+}
+
+.brute-angle-outline-white:hover::before,
+.brute-angle-outline-white:focus-visible::before,
+.brute-angle-outline-white:hover::after,
+.brute-angle-outline-white:focus-visible::after,
+.brute-angle-outline-lime:hover::before,
+.brute-angle-outline-lime:focus-visible::before,
+.brute-angle-outline-lime:hover::after,
+.brute-angle-outline-lime:focus-visible::after {
+  width: 100%;
+  height: 100%;
+  border-color: #b6ff00;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brute-angle,
+  .brute-angle-both,
+  .brute-btn,
+  .brute-angle::before,
+  .brute-angle-both::before,
+  .brute-btn::before,
+  .brute-angle::after,
+  .brute-angle-both::after,
+  .brute-btn::after,
+  .brute-angle-outline-white::before,
+  .brute-angle-outline-white::after,
+  .brute-angle-outline-lime::before,
+  .brute-angle-outline-lime::after {
+    transition-duration: 0.01ms;
+  }
+
+  .brute-gleam-pingpong {
+    animation: none;
+    display: none;
+  }
+}
+
+/* Continuous Bi-Directional (Left <-> Right) Scanner Gleam Sweep */
+@keyframes brute-scanner-sweep {
+  0% {
+    left: -28%;
+  }
+  100% {
+    left: 108%;
+  }
+}
+
+.brute-gleam-pingpong {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -26%;
+  width: 26%;
+  z-index: 0;
+  pointer-events: none;
+  transform: skewX(-14deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(182, 255, 0, 0.26) 22%,
+    rgba(182, 255, 0, 0.58) 48%,
+    rgba(255, 255, 255, 0.45) 52%,
+    rgba(182, 255, 0, 0.26) 78%,
+    transparent 100%
+  );
+  animation: brute-scanner-sweep 2.1s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+
+.brute-gleam-pingpong--light {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.35) 20%,
+    rgba(255, 255, 255, 0.92) 50%,
+    rgba(255, 255, 255, 0.35) 80%,
+    transparent 100%
+  );
+}
+
+/* Native <dialog> modal rules */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-height: calc(100dvh - 2rem);
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(5, 5, 5, 0.82);
+}
+
+/* Post-interaction form validation (:user-invalid / :user-valid) */
+.brute-field:user-invalid {
+  border-color: #dc2626;
+  background-color: #ffffff;
+}
+
+.brute-field:user-invalid + .brute-field-error,
+.relative:has(.brute-field:user-invalid) + .brute-field-error {
+  display: flex;
+}
+
+.brute-field:user-valid {
+  border-color: #050505;
+}
+
+.brute-field-error {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Native hardware-accelerated small Dumbbell cursor (zero lag, real OS pointer feel) */
+@media (pointer: fine) {
+  html,
+  body {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cg transform='rotate(42 12 12)'%3E%3Crect x='2' y='7.5' width='3.2' height='9' rx='1' fill='%23292929' stroke='%23050505' stroke-width='1.2'/%3E%3Crect x='5.2' y='5.5' width='3.2' height='13' rx='1' fill='%23E7E7E4' stroke='%23050505' stroke-width='1.2'/%3E%3Crect x='8.4' y='10.2' width='7.2' height='3.6' fill='%23FFFFFF' stroke='%23050505' stroke-width='1.1'/%3E%3Crect x='15.6' y='5.5' width='3.2' height='13' rx='1' fill='%23E7E7E4' stroke='%23050505' stroke-width='1.2'/%3E%3Crect x='18.8' y='7.5' width='3.2' height='9' rx='1' fill='%23292929' stroke='%23050505' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E") 4 4, auto;
+  }
+
+  a,
+  button,
+  select,
+  [role='button'] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg transform='rotate(42 12 12)'%3E%3Crect x='2' y='7.5' width='3.2' height='9' rx='1' fill='%23050505' stroke='%23B6FF00' stroke-width='1.1'/%3E%3Crect x='5.2' y='5.5' width='3.2' height='13' rx='1' fill='%23B6FF00' stroke='%23050505' stroke-width='1.2'/%3E%3Crect x='8.4' y='10.2' width='7.2' height='3.6' fill='%23FFFFFF' stroke='%23050505' stroke-width='1.1'/%3E%3Crect x='15.6' y='5.5' width='3.2' height='13' rx='1' fill='%23B6FF00' stroke='%23050505' stroke-width='1.2'/%3E%3Crect x='18.8' y='7.5' width='3.2' height='9' rx='1' fill='%23050505' stroke='%23B6FF00' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E") 4 4, pointer;
+  }
+
+  input,
+  textarea {
+    cursor: text;
+  }
+}
+
+/* Infinite Horizontal Marquee (pauses smoothly on hover or manual toggle) */
+@keyframes brute-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.brute-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: brute-marquee-scroll 24s linear infinite;
+}
+
+.brute-marquee-viewport:hover .brute-marquee-track,
+.brute-marquee-track[data-paused='true'] {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brute-marquee-track {
+    animation-duration: 72s;
+  }
+}
