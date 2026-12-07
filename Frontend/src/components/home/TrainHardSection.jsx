@@ -13,10 +13,10 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import cardioAssaultBikeImg from '../../assets/images/cardio-assault-bike.jpg'
-import galleryRopesImg from '../../assets/images/gallery-ropes.jpg'
-import gallerySquatImg from '../../assets/images/gallery-squat.jpg'
-import ptCoachingImg from '../../assets/images/pt-coaching-dumbbells.jpg'
+import colorCardioRunnersImg from '../../assets/images/color-cardio-runners.webp'
+import colorHeavyDumbbellsImg from '../../assets/images/color-heavy-dumbbells.webp'
+import serviceColorCardioImg from '../../assets/images/service-color-cardio.webp'
+import serviceColorStrengthImg from '../../assets/images/service-color-strength.webp'
 import { BRUTEFIT_LOCATION_CONFIG } from '../../data/gymLocationConfig'
 import { useAppContext } from '../../hooks/useAppContext'
 import { sanitizePhoneInput, validateLeadFields } from '../../utils/formValidation'
@@ -37,23 +37,26 @@ const WORKOUT_CARDS = [
   {
     id: 'strength',
     title: 'STRENGTH TRAINING',
-    tag: 'BARBELL & RACKS',
-    image: gallerySquatImg,
-    alt: 'Muscular athlete lifting a heavy barbell inside squat rack',
+    tag: 'DUMBBELL & RACKS',
+    image: colorHeavyDumbbellsImg,
+    alt: 'Strength athlete gripping heavy cast-iron dumbbells beside commercial rack',
+    pos: 'object-[50%_22%]',
   },
   {
     id: 'functional',
     title: 'FUNCTIONAL TRAINING',
-    tag: 'TURF & BATTLE ROPES',
-    image: galleryRopesImg,
-    alt: 'Athlete performing intense battle rope conditioning exercises',
+    tag: 'CORE & CONDITIONING',
+    image: serviceColorCardioImg,
+    alt: 'Athletic Indian woman performing plank dumbbell renegade rows in conditioning zone',
+    pos: 'object-[50%_25%]',
   },
   {
     id: 'cardio',
     title: 'CARDIO & CONDITIONING',
-    tag: 'ASSAULT BIKE & ERGS',
-    image: cardioAssaultBikeImg,
-    alt: 'Athlete training intensely on an assault air bike',
+    tag: 'AIRRUNNER & HIIT',
+    image: colorCardioRunnersImg,
+    alt: 'Male and female athletes sprinting side by side on Assault Fitness AirRunner treadmills',
+    pos: 'object-[50%_42%]',
   },
 ]
 
@@ -81,7 +84,7 @@ export default function TrainHardSection() {
       className="flex w-full min-w-0 flex-1 flex-col overflow-x-clip border-t-4 border-[#050505] bg-[#050505] text-[#FFFFFF]"
     >
       {/* SECTION HEADER + PART 1: PERSONAL TRAINING EXPERIENCE */}
-      <div className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="w-full px-4 py-12 sm:px-6 lg:px-10 lg:py-16 xl:px-14">
         <div className="group mb-10 flex items-stretch gap-5">
           <motion.span
             aria-hidden="true"
@@ -123,9 +126,9 @@ export default function TrainHardSection() {
               />
               <BruteParallaxBox offset={18}>
                 <img
-                  src={ptCoachingImg}
-                  alt="Muscular male trainer coaching a member during dumbbell strength training"
-                  className="h-[340px] w-full object-cover grayscale contrast-125 transition-all duration-700 ease-out group-hover:scale-105 group-hover:grayscale-0 sm:h-[420px] lg:h-[460px]"
+                  src={serviceColorStrengthImg}
+                  alt="Indian coach guiding client on seated dumbbell shoulder press on sunlit training floor"
+                  className="h-[340px] w-full object-cover object-[50%_18%] grayscale-[75%] brightness-90 contrast-110 transition-all duration-500 ease-out group-hover:scale-105 group-hover:grayscale-0 group-hover:brightness-105 group-hover:contrast-110 group-hover:saturate-125 sm:h-[420px] lg:h-[460px]"
                 />
               </BruteParallaxBox>
               <div
@@ -179,7 +182,7 @@ export default function TrainHardSection() {
               <button
                 type="button"
                 onClick={() => setSessionModalOpen(true)}
-                className="group/btn brute-angle-both inline-flex items-center justify-center gap-2 bg-[#B6FF00] px-7 py-4 font-condensed text-base font-bold uppercase tracking-wider text-[#050505] hover:bg-[#FFFFFF] hover:shadow-[5px_5px_0_#B6FF00]"
+                className="group/btn brute-angle-both inline-flex items-center justify-center gap-2 bg-[#B6FF00] px-7 py-4 font-condensed text-base font-bold uppercase tracking-wider text-[#050505] hover:bg-[#FFFFFF]"
               >
                 <span aria-hidden="true" className="brute-gleam-pingpong brute-gleam-pingpong--light" />
                 <span className="relative z-10">BOOK A FREE SESSION</span>
@@ -192,7 +195,7 @@ export default function TrainHardSection() {
 
       {/* PART 2: EXPLORE YOUR TRAINING (CONCRETE WHITE) */}
       <div className="border-y-4 border-[#050505] bg-concrete pt-12 pb-10 text-[#050505] lg:pt-14 lg:pb-10">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
           <BruteReveal className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <div className="font-condensed text-xs font-bold uppercase tracking-[0.22em] text-[#292929]">
@@ -230,13 +233,13 @@ export default function TrainHardSection() {
                   <img
                     src={card.image}
                     alt={card.alt}
-                    className="h-full w-full object-cover grayscale contrast-125 transition-all duration-700 ease-out group-hover:scale-110 group-hover:grayscale-0"
+                    className={`h-full w-full object-cover ${card.pos || 'object-center'} grayscale-[75%] brightness-90 contrast-110 transition-all duration-500 ease-out group-hover:scale-110 group-hover:grayscale-0 group-hover:brightness-105 group-hover:contrast-110 group-hover:saturate-125`}
                   />
 
-                  {/* Dark Overlay */}
+                  {/* Dark Overlay (subdued at rest, pulls back cleanly on hover to pop color) */}
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/45 to-[#050505]/20 transition-opacity duration-300 group-hover:opacity-80"
+                    className="absolute inset-0 bg-gradient-to-t from-[#050505]/90 via-[#050505]/45 to-[#050505]/25 transition-opacity duration-500 group-hover:opacity-25"
                   />
 
                   {/* Top Lime Tag */}
@@ -276,7 +279,7 @@ export default function TrainHardSection() {
         id="visit-brute-fit"
         className="w-full min-w-0 flex-1 overflow-x-clip bg-concrete-alt pt-10 pb-12 text-[#050505] lg:pt-10 lg:pb-14"
       >
-        <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 items-stretch gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+        <div className="grid w-full grid-cols-1 items-stretch gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-10 xl:px-14">
           {/* LEFT: FIND YOUR GRIND */}
           <BruteReveal
             x={-24}
@@ -355,7 +358,9 @@ export default function TrainHardSection() {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.35, delay: 0.24, ease: EASE_INDUSTRIAL }}
-                  href={`mailto:${BRUTEFIT_LOCATION_CONFIG.emailAddress}`}
+                  href={BRUTEFIT_LOCATION_CONFIG.emailComposeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="group/row flex items-start gap-3 border-l-2 border-transparent px-2 py-1.5 -mx-2 transition-all duration-200 hover:translate-x-1.5 hover:border-[#B6FF00] hover:bg-[#141414]"
                 >
                   <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#B6FF00] transition-transform duration-200 group-hover/row:scale-110" />
@@ -439,7 +444,7 @@ export default function TrainHardSection() {
                     viewBox="0 0 700 400"
                     className="h-full w-full object-cover transition-transform duration-300"
                     style={{ transform: `scale(${mapZoom})` }}
-                    aria-label="Editable Google Maps Embed Placeholder"
+                    aria-label="BRUTE FIT Headquarters Location Map"
                   >
                     <rect width="700" height="400" fill="#121212" />
                     <g stroke="#292929" strokeWidth="3">

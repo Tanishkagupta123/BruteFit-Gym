@@ -9,6 +9,8 @@ export const BRUTEFIT_LOCATION_CONFIG = {
   openingHours: 'Mon – Sat: 5:00 AM – 11:00 PM • Sun: 6:00 AM – 9:00 PM',
   contactNumber: '+91 98114 55290',
   emailAddress: 'contact@brutefit.in',
+  emailComposeUrl:
+    'https://mail.google.com/mail/?view=cm&fs=1&to=contact@brutefit.in&su=BRUTE%7CFIT%20Club%20Enquiry',
   directionsUrl:
     'https://www.google.com/maps/search/?api=1&query=Connaught+Place+New+Delhi+110001',
   googleMapsEmbedUrl:

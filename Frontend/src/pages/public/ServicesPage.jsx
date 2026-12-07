@@ -2,21 +2,17 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Check, CheckCircle2, Clock, Flame } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import galleryRopesImg from '../../assets/images/gallery-ropes.jpg'
-import gallerySquatImg from '../../assets/images/gallery-squat.jpg'
-import ptCoachingCoedImg from '../../assets/images/pt-coaching-coed.jpg'
-import serviceHyroxImg from '../../assets/images/service-hyrox.jpg'
-import serviceOlympicImg from '../../assets/images/service-olympic.jpg'
-import serviceRecoveryImg from '../../assets/images/service-recovery.jpg'
-import serviceStrengthWomanImg from '../../assets/images/service-strength-woman.jpg'
+import colorBarbellPullImg from '../../assets/images/color-barbell-pull.webp'
+import colorBattleRopesImg from '../../assets/images/color-battle-ropes.webp'
+import colorSquatRackImg from '../../assets/images/color-squat-rack.webp'
+import serviceColorCardioImg from '../../assets/images/service-color-cardio.webp'
+import serviceColorMobilityImg from '../../assets/images/service-color-mobility.webp'
+import serviceColorStrengthImg from '../../assets/images/service-color-strength.webp'
+import serviceStrengthWomanImg from '../../assets/images/service-strength-woman.webp'
 import BruteButton from '../../components/common/BruteButton'
 import BruteModal from '../../components/common/BruteModal'
-import {
-  BruteClipReveal,
-  BruteHeroFrame,
-  BruteKineticTicker,
-  BruteReveal,
-} from '../../components/common/MotionPrimitives'
+import { BruteClipReveal, BruteHeroFrame, BruteKineticTicker, BruteReveal } from '../../components/common/MotionPrimitives'
+import { BookingConfirmationTicket } from '../../components/common/StateViews'
 import StatusBadge from '../../components/common/StatusBadge'
 import WeeklyTimetableBlock from '../../components/common/WeeklyTimetableBlock'
 import BruteInput from '../../components/forms/BruteInput'
@@ -26,21 +22,21 @@ import { sanitizePhoneInput, validateLeadFields } from '../../utils/formValidati
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
 
 const IMAGE_MAP = {
-  squat: gallerySquatImg,
-  ropes: galleryRopesImg,
-  pt: ptCoachingCoedImg,
-  olympic: serviceOlympicImg,
-  hyrox: serviceHyroxImg,
-  recovery: serviceRecoveryImg,
+  squat: colorSquatRackImg,
+  ropes: colorBattleRopesImg,
+  pt: serviceColorStrengthImg,
+  olympic: colorBarbellPullImg,
+  hyrox: serviceColorCardioImg,
+  recovery: serviceColorMobilityImg,
 }
 
 const IMAGE_POS_MAP = {
   squat: 'object-[50%_20%]',
-  ropes: 'object-[50%_25%]',
-  pt: 'object-[50%_15%]',
+  ropes: 'object-[35%_25%]',
+  pt: 'object-[50%_18%]',
   olympic: 'object-center',
-  hyrox: 'object-[50%_30%]',
-  recovery: 'object-center',
+  hyrox: 'object-[50%_20%]',
+  recovery: 'object-[50%_18%]',
 }
 
 const SERVICE_CATEGORIES = ['ALL', 'STRENGTH', 'CONDITIONING', 'COACHING', 'RECOVERY']
@@ -51,13 +47,15 @@ export default function ServicesPage() {
   const [selectedDay, setSelectedDay] = useState('ALL')
   const [activeService, setActiveService] = useState(null)
   const [bookingSession, setBookingSession] = useState(null)
+  const [reservedPass, setReservedPass] = useState(null)
   const [reservedIds, setReservedIds] = useState([])
   const [bookingForm, setBookingForm] = useState({ name: '', phone: '', email: '', note: '' })
   const [bookingErrors, setBookingErrors] = useState({})
-  const { pushToast, submitJoinEnquiry } = useAppContext()
+  const { submitJoinEnquiry } = useAppContext()
 
   const handleOpenBooking = (row) => {
     setBookingErrors({})
+    setReservedPass(null)
     setBookingSession(row)
   }
 
@@ -73,7 +71,7 @@ export default function ServicesPage() {
       setBookingErrors(nextErrors)
       return
     }
-    submitJoinEnquiry({
+    const saved = submitJoinEnquiry({
       name: bookingForm.name,
       phone: bookingForm.phone,
       email: bookingForm.email,
@@ -81,12 +79,16 @@ export default function ServicesPage() {
       source: 'Services Class Reservation',
     })
     setReservedIds((prev) => (prev.includes(bookingSession.id) ? prev : [...prev, bookingSession.id]))
-    pushToast(
-      `SPOT BOOKED FOR ${bookingForm.name.trim().toUpperCase()} — ${bookingSession.day} ${bookingSession.time}`,
-    )
+    setReservedPass({
+      ...saved,
+      program: bookingSession.program,
+      day: bookingSession.day,
+      time: bookingSession.time,
+      coach: bookingSession.coach,
+      zone: bookingSession.zone,
+    })
     setBookingForm({ name: '', phone: '', email: '', note: '' })
     setBookingErrors({})
-    setBookingSession(null)
   }
 
   const filteredServices = useMemo(() => {
@@ -103,7 +105,7 @@ export default function ServicesPage() {
     <div className="w-full min-w-0 overflow-x-clip bg-[#050505] text-[#FFFFFF]">
       {/* 1. HERO BANNER */}
       <section className="border-b-4 border-[#050505] bg-[#050505]">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:px-8 lg:py-14">
+        <div className="mx-auto grid w-full grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:px-8 lg:py-14">
           <motion.div
             initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
@@ -151,7 +153,7 @@ export default function ServicesPage() {
 
         {/* Category Filter Strip with animated active highlight */}
         <div className="border-t-4 border-[#050505] bg-[#B6FF00] px-4 py-3.5 text-[#050505] sm:px-6 lg:px-8">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="mx-auto flex w-full flex-wrap items-center justify-between gap-3 sm:gap-4">
             <BruteClipReveal>
               <span className="font-display text-xl uppercase sm:text-2xl">FILTER BY DISCIPLINE:</span>
             </BruteClipReveal>
@@ -186,7 +188,7 @@ export default function ServicesPage() {
 
       {/* 2. SERVICES GRID WITH SMOOTH LAYOUT TRANSITIONS */}
       <section className="border-b-4 border-[#050505] bg-concrete py-12 text-[#050505] lg:py-16">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <motion.div layout className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {filteredServices.map((service, idx) => (
@@ -204,9 +206,9 @@ export default function ServicesPage() {
                   <div>
                     <div className="relative aspect-[16/10] w-full overflow-hidden border-b-4 border-[#050505] bg-[#050505]">
                       <img
-                        src={IMAGE_MAP[service.imageKey] || gallerySquatImg}
+                        src={IMAGE_MAP[service.imageKey] || colorSquatRackImg}
                         alt={service.title}
-                        className={`h-full w-full object-cover ${IMAGE_POS_MAP[service.imageKey] || 'object-center'} grayscale contrast-125 transition-all duration-700 ease-out group-hover:scale-108 group-hover:grayscale-0`}
+                        className={`h-full w-full object-cover ${IMAGE_POS_MAP[service.imageKey] || 'object-center'} grayscale-[75%] brightness-90 contrast-110 transition-all duration-500 ease-out group-hover:scale-108 group-hover:grayscale-0 group-hover:brightness-105 group-hover:contrast-110 group-hover:saturate-125`}
                       />
                       <span className="absolute left-3 top-3 border-2 border-[#050505] bg-[#B6FF00] px-2.5 py-0.5 font-condensed text-xs font-bold uppercase text-[#050505] transition-colors duration-200 group-hover:bg-[#050505] group-hover:text-[#B6FF00]">
                         {service.category}
@@ -270,7 +272,7 @@ export default function ServicesPage() {
 
       {/* 3. INTERACTIVE DAILY SPLIT + WEEKLY CLASS TIMETABLE */}
       <section className="border-b-4 border-[#050505] bg-concrete-alt py-12 text-[#050505] lg:py-16">
-        <div className="mx-auto max-w-[1440px] space-y-10 px-4 sm:px-6 lg:space-y-12 lg:px-8">
+        <div className="w-full space-y-10 px-4 sm:px-6 lg:space-y-12 lg:px-8">
           <WeeklyTimetableBlock mode="public" />
 
           <BruteReveal className="flex flex-wrap items-end justify-between gap-4 border-t-4 border-[#050505] pt-8 lg:pt-10">
@@ -417,83 +419,127 @@ export default function ServicesPage() {
       {/* 5. SESSION SPOT RESERVATION MODAL */}
       <BruteModal
         isOpen={Boolean(bookingSession)}
-        title={bookingSession ? `BOOK: ${bookingSession.program}` : ''}
+        title={
+          reservedPass
+            ? `SPOT BOOKED: ${reservedPass.program}`
+            : bookingSession
+              ? `BOOK: ${bookingSession.program}`
+              : ''
+        }
         subtitle={
           bookingSession
             ? `${bookingSession.day} • ${bookingSession.time} • COACH ${bookingSession.coach}`
             : ''
         }
-        onClose={() => setBookingSession(null)}
+        onClose={() => {
+          setReservedPass(null)
+          setBookingErrors({})
+          setBookingSession(null)
+        }}
       >
-        {bookingSession && (
-          <form onSubmit={handleReserveSubmit} noValidate className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-[#050505] bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-bold uppercase text-[#050505]">
-              <span>ZONE: {bookingSession.zone}</span>
-              <StatusBadge status={bookingSession.intensity} />
-            </div>
-
-            <BruteInput
-              id="reserve-full-name"
-              label="Full Name"
-              hint="Letters & spaces only (min 2 characters)"
-              error={bookingErrors.name}
-              value={bookingForm.name}
-              onChange={(e) => {
-                setBookingForm((prev) => ({ ...prev, name: e.target.value }))
-                if (bookingErrors.name) setBookingErrors((prev) => ({ ...prev, name: '' }))
-              }}
-              placeholder="Aarav Sharma"
+        {bookingSession && reservedPass ? (
+          <div className="space-y-4">
+            <BookingConfirmationTicket
+              badge="SESSION SPOT CONFIRMED"
+              referenceId={reservedPass.id}
+              title={`Spot Booked for ${reservedPass.name}`}
+              message={`Pass details sent to ${reservedPass.email}. Please arrive 10 minutes before your session begins.`}
+              details={[
+                { label: 'COACH & ZONE', value: `${reservedPass.coach} • ${reservedPass.zone}` },
+                { label: 'SCHEDULE SLOT', value: `${reservedPass.day} ${reservedPass.time}`, highlight: true },
+              ]}
             />
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <BruteInput
-                id="reserve-phone"
-                type="tel"
-                inputMode="tel"
-                label="Phone Number"
-                hint="10 digits or 91 + 10 digits (12 digits)"
-                error={bookingErrors.phone}
-                value={bookingForm.phone}
-                onChange={(e) => {
-                  setBookingForm((prev) => ({ ...prev, phone: sanitizePhoneInput(e.target.value) }))
-                  if (bookingErrors.phone) setBookingErrors((prev) => ({ ...prev, phone: '' }))
+            <div className="flex justify-end pt-1">
+              <BruteButton
+                variant="black"
+                size="sm"
+                onClick={() => {
+                  setReservedPass(null)
+                  setBookingSession(null)
                 }}
-                placeholder="+91 98114 55290"
-              />
-              <BruteInput
-                id="reserve-email"
-                type="email"
-                label="Email Address"
-                hint="Booking pass will be sent here"
-                error={bookingErrors.email}
-                value={bookingForm.email}
-                onChange={(e) => {
-                  setBookingForm((prev) => ({ ...prev, email: e.target.value }))
-                  if (bookingErrors.email) setBookingErrors((prev) => ({ ...prev, email: '' }))
-                }}
-                placeholder="aarav@example.com"
-              />
-            </div>
-
-            <BruteInput
-              id="reserve-note"
-              label="Goal / Experience (Optional)"
-              maxLength={160}
-              placeholder="Beginner / Strength focus / Any injury note"
-              value={bookingForm.note}
-              onChange={(e) => setBookingForm((prev) => ({ ...prev, note: e.target.value }))}
-            />
-
-            <div className="flex justify-end gap-3 border-t-2 border-[#050505] pt-4">
-              <BruteButton variant="outlineDark" onClick={() => setBookingSession(null)}>
-                CANCEL
-              </BruteButton>
-              <BruteButton type="submit" variant="lime" angled>
-                <CheckCircle2 className="h-4 w-4" />
-                <span>CONFIRM MY SPOT</span>
+              >
+                DONE
               </BruteButton>
             </div>
-          </form>
+          </div>
+        ) : (
+          bookingSession && (
+            <form onSubmit={handleReserveSubmit} noValidate className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-[#050505] bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-bold uppercase text-[#050505]">
+                <span>ZONE: {bookingSession.zone}</span>
+                <StatusBadge status={bookingSession.intensity} />
+              </div>
+
+              <BruteInput
+                id="reserve-full-name"
+                label="Full Name"
+                hint="Letters & spaces only (min 2 characters)"
+                error={bookingErrors.name}
+                value={bookingForm.name}
+                onChange={(e) => {
+                  setBookingForm((prev) => ({ ...prev, name: e.target.value }))
+                  if (bookingErrors.name) setBookingErrors((prev) => ({ ...prev, name: '' }))
+                }}
+                placeholder="Aarav Sharma"
+              />
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <BruteInput
+                  id="reserve-phone"
+                  type="tel"
+                  inputMode="tel"
+                  label="Phone Number"
+                  hint="10 digits or 91 + 10 digits (12 digits)"
+                  error={bookingErrors.phone}
+                  value={bookingForm.phone}
+                  onChange={(e) => {
+                    setBookingForm((prev) => ({ ...prev, phone: sanitizePhoneInput(e.target.value) }))
+                    if (bookingErrors.phone) setBookingErrors((prev) => ({ ...prev, phone: '' }))
+                  }}
+                  placeholder="+91 98114 55290"
+                />
+                <BruteInput
+                  id="reserve-email"
+                  type="email"
+                  label="Email Address"
+                  hint="Booking pass will be sent here"
+                  error={bookingErrors.email}
+                  value={bookingForm.email}
+                  onChange={(e) => {
+                    setBookingForm((prev) => ({ ...prev, email: e.target.value }))
+                    if (bookingErrors.email) setBookingErrors((prev) => ({ ...prev, email: '' }))
+                  }}
+                  placeholder="aarav@example.com"
+                />
+              </div>
+
+              <BruteInput
+                id="reserve-note"
+                label="Goal / Experience (Optional)"
+                maxLength={160}
+                placeholder="Beginner / Strength focus / Any injury note"
+                value={bookingForm.note}
+                onChange={(e) => setBookingForm((prev) => ({ ...prev, note: e.target.value }))}
+              />
+
+              <div className="flex justify-end gap-3 border-t-2 border-[#050505] pt-4">
+                <BruteButton
+                  variant="outlineDark"
+                  onClick={() => {
+                    setReservedPass(null)
+                    setBookingSession(null)
+                  }}
+                >
+                  CANCEL
+                </BruteButton>
+                <BruteButton type="submit" variant="lime" angled>
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>CONFIRM MY SPOT</span>
+                </BruteButton>
+              </div>
+            </form>
+          )
         )}
       </BruteModal>
     </div>

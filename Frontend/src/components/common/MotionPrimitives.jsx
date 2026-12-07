@@ -90,7 +90,7 @@ export function BruteHeroFrame({
           initial={{ scale: 1.12 }}
           animate={{ scale: 1 }}
           transition={{ duration: 1.0, ease: EASE_INDUSTRIAL }}
-          className={`${heightClass} w-full object-cover grayscale contrast-125 transition-all duration-700 ease-out group-hover:scale-105 group-hover:grayscale-0 group-hover:contrast-110`}
+          className={`${heightClass} w-full object-cover grayscale contrast-125 transition-all duration-700 ease-out group-hover:scale-105 group-hover:contrast-135`}
         />
       </BruteParallaxBox>
 
@@ -182,7 +182,7 @@ export function BruteStatStrip({
 }) {
   return (
     <div className={`${borderClassName} bg-[#B6FF00] text-[#050505]`}>
-      <div className="mx-auto grid max-w-[1440px] grid-cols-2 lg:grid-cols-4">
+      <div className="grid w-full grid-cols-2 lg:grid-cols-4">
         {items.map((stat, idx) => (
           <motion.div
             key={stat}

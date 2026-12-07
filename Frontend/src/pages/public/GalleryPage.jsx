@@ -1,14 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import aboutWarehouseImg from '../../assets/images/about-warehouse.jpg'
-import galleryHeroWallballImg from '../../assets/images/gallery-hero-wallball.jpg'
-import galleryRopesImg from '../../assets/images/gallery-ropes.jpg'
-import deadliftBarbellImg from '../../assets/images/hero-deadlift.jpg'
-import ptCoachingCoedImg from '../../assets/images/pt-coaching-coed.jpg'
-import serviceHyroxImg from '../../assets/images/service-hyrox.jpg'
-import serviceRecoveryImg from '../../assets/images/service-recovery.jpg'
-import serviceStrengthWomanImg from '../../assets/images/service-strength-woman.jpg'
+import colorBarbellPullImg from '../../assets/images/color-barbell-pull.webp'
+import colorBattleRopesImg from '../../assets/images/color-battle-ropes.webp'
+import colorIndianDumbbellsImg from '../../assets/images/color-indian-dumbbells.webp'
+import colorSquatRackImg from '../../assets/images/color-squat-rack.webp'
+import colorTurfRacksImg from '../../assets/images/color-turf-racks.webp'
+import galleryHeroWallballImg from '../../assets/images/gallery-hero-wallball.webp'
+import serviceColorMobilityImg from '../../assets/images/service-color-mobility.webp'
+import serviceColorStrengthImg from '../../assets/images/service-color-strength.webp'
 import BruteButton from '../../components/common/BruteButton'
 import BruteModal from '../../components/common/BruteModal'
 import { BruteHeroFrame, BruteKineticTicker } from '../../components/common/MotionPrimitives'
@@ -16,23 +16,23 @@ import { GALLERY_PHOTOS } from '../../data/publicPagesData'
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
 
 const PHOTO_MAP = {
-  deadlift: deadliftBarbellImg,
-  warehouse: aboutWarehouseImg,
-  recovery: serviceRecoveryImg,
-  strengthWoman: serviceStrengthWomanImg,
-  hyrox: serviceHyroxImg,
-  ptCoed: ptCoachingCoedImg,
-  ropes: galleryRopesImg,
+  deadlift: colorBarbellPullImg,
+  warehouse: colorTurfRacksImg,
+  recovery: serviceColorMobilityImg,
+  strengthWoman: colorSquatRackImg,
+  hyrox: colorBattleRopesImg,
+  ptCoed: serviceColorStrengthImg,
+  ropes: colorIndianDumbbellsImg,
 }
 
 const PHOTO_POS_MAP = {
-  deadlift: 'object-[68%_15%]',
+  deadlift: 'object-center',
   warehouse: 'object-center',
-  recovery: 'object-center',
+  recovery: 'object-[50%_18%]',
   strengthWoman: 'object-[50%_20%]',
-  hyrox: 'object-[45%_32%]',
+  hyrox: 'object-[35%_25%]',
   ptCoed: 'object-[50%_18%]',
-  ropes: 'object-[45%_20%]',
+  ropes: 'object-[50%_15%]',
 }
 
 const CATEGORIES = ['ALL', 'STRENGTH', 'CONDITIONING', 'FACILITY', 'COACHING']
@@ -57,7 +57,7 @@ export default function GalleryPage() {
     <div className="w-full min-w-0 overflow-x-clip bg-[#050505] text-[#FFFFFF]">
       {/* 1. HERO BANNER */}
       <section className="border-b-4 border-[#050505] bg-[#050505]">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:px-8 lg:py-14">
+        <div className="mx-auto grid w-full grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:px-8 lg:py-14">
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
@@ -89,7 +89,7 @@ export default function GalleryPage() {
 
         {/* Category Filter Strip */}
         <div className="border-t-4 border-[#050505] bg-[#B6FF00] px-4 py-3.5 text-[#050505] sm:px-6 lg:px-8">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="mx-auto flex w-full flex-wrap items-center justify-between gap-3 sm:gap-4">
             <span className="font-display text-xl uppercase sm:text-2xl">GALLERY CATEGORY:</span>
             <div className="flex flex-wrap gap-2">
               {CATEGORIES.map((cat) => {
@@ -125,7 +125,7 @@ export default function GalleryPage() {
 
       {/* 2. MOSAIC PHOTO GRID */}
       <section className="border-b-4 border-[#050505] bg-concrete py-12 text-[#050505] lg:py-16">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <motion.div layout className="grid auto-rows-[230px] grid-cols-1 gap-5 sm:auto-rows-[260px] sm:grid-cols-2 lg:auto-rows-[280px] lg:grid-cols-12">
             <AnimatePresence mode="popLayout">
               {filteredPhotos.map((item, idx) => (
@@ -146,7 +146,7 @@ export default function GalleryPage() {
                   <img
                     src={PHOTO_MAP[item.imageKey]}
                     alt={item.title}
-                    className={`h-full w-full object-cover ${PHOTO_POS_MAP[item.imageKey] || 'object-center'} grayscale contrast-125 transition-all duration-700 ease-out group-hover:scale-110 group-hover:grayscale-0`}
+                    className={`h-full w-full object-cover ${PHOTO_POS_MAP[item.imageKey] || 'object-center'} grayscale-[75%] brightness-90 contrast-110 transition-all duration-500 ease-out group-hover:scale-110 group-hover:grayscale-0 group-hover:brightness-105 group-hover:contrast-110 group-hover:saturate-125`}
                   />
 
                   <span className="absolute left-3 top-3 border-2 border-[#050505] bg-[#B6FF00] px-2.5 py-0.5 font-condensed text-xs font-bold uppercase text-[#050505] transition-colors duration-200 group-hover:bg-[#050505] group-hover:text-[#B6FF00]">
@@ -190,7 +190,7 @@ export default function GalleryPage() {
               <img
                 src={PHOTO_MAP[activePhoto.imageKey]}
                 alt={activePhoto.title}
-                className="max-h-[420px] w-full object-cover grayscale contrast-125"
+                className="max-h-[420px] w-full object-cover contrast-105"
               />
             </div>
             <p className="text-sm font-medium text-[#292929]">{activePhoto.caption}</p>

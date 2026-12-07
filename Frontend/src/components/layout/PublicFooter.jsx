@@ -10,8 +10,8 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import aboutWarehouseImg from '../../assets/images/about-warehouse.jpg'
-import logoCrestImg from '../../assets/images/logo-crest.png'
+import aboutWarehouseImg from '../../assets/images/about-warehouse.webp'
+import logoCrestImg from '../../assets/images/logo-crest.webp'
 import { BRUTEFIT_LOCATION_CONFIG } from '../../data/gymLocationConfig'
 import { useAppContext } from '../../hooks/useAppContext'
 import BruteQrCode from '../common/BruteQrCode'
@@ -26,11 +26,13 @@ const CLUB_LINKS = [
   { label: 'Contact', to: '/contact' },
 ]
 
-const PORTAL_LINKS = [
-  { label: 'Member Login', to: '/login' },
-  { label: 'Create Account', to: '/register' },
-  { label: 'Customer Portal', to: '/customer' },
-  { label: 'Gym Admin', to: '/gym-admin' },
+const PROGRAM_LINKS = [
+  { label: 'Strength & Conditioning', to: '/services' },
+  { label: 'Cardio & HIIT', to: '/services' },
+  { label: 'Personal Training', to: '/trainers' },
+  { label: 'Membership Plans', to: '/membership' },
+  { label: 'Gym Gallery', to: '/gallery' },
+  { label: 'Book Free Trial', to: '/contact' },
 ]
 
 function FacebookBrandIcon({ className = 'h-4 w-4' }) {
@@ -110,7 +112,7 @@ export default function PublicFooter() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#0A0A0A]/85 via-[#090909]/92 to-[#050505]" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1440px] px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-14 lg:pb-12">
+      <div className="relative z-10 w-full px-4 pt-12 pb-16 sm:px-6 lg:px-10 lg:pt-14 lg:pb-12 xl:px-14">
         <div className="grid grid-cols-1 gap-8 pb-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10 lg:pb-12">
           {/* Column 1: Brand + Newsletter */}
           <div className="flex min-w-0 flex-col justify-between gap-6 sm:col-span-2 lg:col-span-4">
@@ -205,14 +207,14 @@ export default function PublicFooter() {
             </ul>
           </div>
 
-          {/* Column 3: Portals */}
+          {/* Column 3: Programs */}
           <div className="min-w-0 lg:col-span-2">
             <h4 className="inline-block border-b-2 border-[#B6FF00] pb-1 font-condensed text-xs font-bold uppercase tracking-[0.22em] text-[#FFFFFF] transition-colors duration-200 hover:text-[#B6FF00]">
-              PORTALS &amp; OS
+              PROGRAMS
             </h4>
             <ul className="mt-4 space-y-2.5">
-              {PORTAL_LINKS.map((item) => (
-                <li key={item.to}>
+              {PROGRAM_LINKS.map((item) => (
+                <li key={item.label}>
                   <Link
                     to={item.to}
                     className="group inline-flex items-center gap-1.5 font-condensed text-sm font-bold uppercase tracking-wider text-[#D6D6D2] transition-all duration-200 hover:translate-x-1.5 hover:text-[#B6FF00]"
@@ -258,7 +260,9 @@ export default function PublicFooter() {
                   </a>
 
                   <a
-                    href={`mailto:${BRUTEFIT_LOCATION_CONFIG.emailAddress}`}
+                    href={BRUTEFIT_LOCATION_CONFIG.emailComposeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="flex items-center gap-2 font-semibold uppercase transition-all duration-200 hover:translate-x-0.5 hover:text-[#B6FF00]"
                   >
                     <Mail className="h-4 w-4 shrink-0 text-[#B6FF00]" />

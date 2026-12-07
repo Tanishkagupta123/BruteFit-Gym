@@ -103,7 +103,18 @@
 }
 
 .brute-angle,
-.brute-angle-both,
+.brute-angle-both {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-width: 0;
+  box-shadow: none;
+  transition:
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.28s ease,
+    color 0.28s ease;
+}
+
 .brute-btn {
   position: relative;
   isolation: isolate;
@@ -157,7 +168,11 @@
 .brute-angle:hover,
 .brute-angle:focus-visible,
 .brute-angle-both:hover,
-.brute-angle-both:focus-visible,
+.brute-angle-both:focus-visible {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: none;
+}
+
 .brute-btn:hover,
 .brute-btn:focus-visible {
   transform: translate3d(0, -2px, 0);
@@ -393,6 +408,16 @@ dialog::backdrop {
 
 .brute-field:user-valid {
   border-color: #050505;
+}
+
+/* Override browser autofill pale-blue tint so Admin/Form inputs stay crisp white/off-white */
+input.brute-field:-webkit-autofill,
+input.brute-field:-webkit-autofill:hover,
+input.brute-field:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 100px #ffffff inset;
+  -webkit-text-fill-color: #050505;
+  caret-color: #050505;
+  transition: background-color 5000s ease-in-out 0s;
 }
 
 .brute-field-error {

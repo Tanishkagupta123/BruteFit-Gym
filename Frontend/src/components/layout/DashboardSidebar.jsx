@@ -1,8 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import * as LucideIcons from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import { useAppContext } from '../../hooks/useAppContext'
 
 function SidebarBody({ portalTitle, portalBadge, items = [], onNavigate, onClose }) {
+  const { logoutAdmin } = useAppContext()
   return (
     <div className="flex h-full flex-col bg-[#050505] text-[#FFFFFF]">
       <div className="flex items-start justify-between border-b-4 border-[#292929] px-5 py-5">
@@ -43,7 +45,10 @@ function SidebarBody({ portalTitle, portalBadge, items = [], onNavigate, onClose
               key={item.label}
               to={item.path}
               end={Boolean(item.end)}
-              onClick={onNavigate}
+              onClick={() => {
+                if (item.isLogout) logoutAdmin()
+                if (onNavigate) onNavigate()
+              }}
               className={({ isActive }) =>
                 `flex items-center gap-3 border-2 px-3 py-2.5 font-condensed text-sm font-bold uppercase tracking-wider transition-colors ${
                   item.isLogout

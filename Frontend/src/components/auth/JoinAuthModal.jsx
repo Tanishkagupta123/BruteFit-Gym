@@ -1,6 +1,6 @@
 import { ArrowRight, Dumbbell } from 'lucide-react'
 import { useState } from 'react'
-import logoCrestImg from '../../assets/images/logo-crest.png'
+import logoCrestImg from '../../assets/images/logo-crest.webp'
 import { useAppContext } from '../../hooks/useAppContext'
 import { sanitizePhoneInput, validateLeadFields } from '../../utils/formValidation'
 import BruteButton from '../common/BruteButton'
@@ -208,7 +208,7 @@ export default function JoinAuthModal() {
 
           <button
             type="submit"
-            className="group brute-angle-both mt-2 flex w-full items-center justify-center gap-2 border-2 border-[#050505] bg-[#B6FF00] py-3 font-display text-2xl uppercase tracking-wider text-[#050505] shadow-[4px_4px_0_#050505] transition-all duration-200 hover:bg-[#050505] hover:text-[#B6FF00]"
+            className="group brute-angle-both mt-2 flex w-full items-center justify-center gap-2 bg-[#B6FF00] py-3.5 font-display text-2xl uppercase tracking-wider text-[#050505] transition-all duration-200 hover:bg-[#050505] hover:text-[#B6FF00]"
           >
             <span>SUBMIT JOIN REQUEST</span>
             <ArrowRight className="h-5 w-5 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />

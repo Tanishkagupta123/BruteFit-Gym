@@ -287,7 +287,7 @@ export const MEMBERSHIP_TIERS = [
       '24/7 Keycard & QR Gate Entry',
       'Full Power Rack & Dumbbell Floor',
       'Olympic Lifting Platforms',
-      'BRUTE|FIT Member Portal & Digital Receipts',
+      'Digital GST Receipts & QR Turnstile Entry',
     ],
     featured: false,
   },
@@ -339,15 +339,15 @@ export const MEMBERSHIP_COMPARISON = [
 export const MEMBERSHIP_FAQS = [
   {
     q: 'IS THERE ANY LONG-TERM CONTRACT OR LOCK-IN?',
-    a: 'Zero lock-ins. Monthly plans renew flexibly and can be paused or cancelled anytime from your Customer Portal.',
+    a: 'Zero lock-ins. Monthly plans renew flexibly and can be paused or cancelled anytime at the club reception desk.',
   },
   {
     q: 'HOW DOES 24/7 KEYCARD ACCESS WORK?',
-    a: 'Upon activation, your BRUTE|FIT Member Portal generates an instant QR/NFC pass for round-the-clock warehouse entry.',
+    a: 'Upon activation, your membership generates an instant QR/NFC pass for round-the-clock warehouse entry.',
   },
   {
     q: 'CAN I UPGRADE OR RENEW MY PLAN ONLINE?',
-    a: 'Yes. Log in to the Customer Portal to browse plans, upgrade tiers, download payment receipts, and manage renewals.',
+    a: 'Yes. Reserve or upgrade tiers right here on the website or request an instant plan renewal at our front desk.',
   },
   {
     q: 'DO YOU OFFER A FREE TRIAL SESSION BEFORE JOINING?',

@@ -147,7 +147,7 @@ export default function CallNowModal() {
             </div>
             <button
               type="submit"
-              className="group brute-angle-both flex w-full items-center justify-center gap-2 border-2 border-[#050505] bg-[#050505] py-3 font-condensed text-sm font-bold uppercase tracking-wider text-[#B6FF00] transition-colors hover:bg-[#B6FF00] hover:text-[#050505]"
+              className="group brute-angle-both flex w-full items-center justify-center gap-2 bg-[#050505] py-3 font-condensed text-sm font-bold uppercase tracking-wider text-[#B6FF00] transition-colors hover:bg-[#B6FF00] hover:text-[#050505]"
             >
               <Phone className="h-4 w-4 stroke-[2.5]" />
               <span>REQUEST 10-MIN CALLBACK</span>

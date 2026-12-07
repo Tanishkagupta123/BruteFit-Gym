@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import logoCrestImg from '../../assets/images/logo-crest.webp'
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
 
 export default function AuthSplitShell({
@@ -16,69 +17,75 @@ export default function AuthSplitShell({
   return (
     <div className="grid min-h-screen grid-cols-1 lg:grid-cols-12">
       {/* LEFT: Pure Black + Monochrome Action Photography */}
-      <div className="relative flex flex-col justify-between overflow-hidden border-b-4 border-[#050505] bg-[#050505] p-8 text-[#FFFFFF] lg:col-span-6 lg:border-b-0 lg:border-r-4">
+      <div className="relative flex flex-col justify-between overflow-hidden border-b-4 border-[#050505] bg-[#050505] p-6 text-[#FFFFFF] sm:p-8 lg:sticky lg:top-0 lg:col-span-6 lg:h-screen lg:border-b-0 lg:border-r-4 lg:p-10">
         <img
           src={heroImage}
           alt={heroAlt}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55 grayscale contrast-125"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-60 grayscale contrast-125"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/35 to-[#050505]/65"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/50 to-[#050505]/70"
         />
 
-        <div className="relative z-10">
-          <Link to="/" className="font-display text-4xl leading-none tracking-tight text-[#FFFFFF]">
-            BRUTE<span className="text-[#B6FF00]">|FIT</span>
+        <div className="relative z-10 flex items-center justify-between gap-3">
+          <Link to="/" className="inline-flex items-center gap-2.5">
+            <img src={logoCrestImg} alt="BRUTE FIT Crest" className="h-9 w-auto object-contain" />
+            <span className="font-display text-3xl leading-none tracking-tight text-[#FFFFFF] sm:text-4xl">
+              BRUTE<span className="text-[#B6FF00]">|FIT</span>
+            </span>
           </Link>
+          <span className="border border-[#B6FF00]/60 bg-[#050505]/80 px-2.5 py-1 font-condensed text-[11px] font-bold uppercase tracking-widest text-[#B6FF00]">
+            OPERATIONS OS
+          </span>
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: EASE_INDUSTRIAL }}
-          className="relative z-10 mt-8 max-w-lg sm:mt-12 lg:mt-16"
+          transition={{ duration: 0.6, ease: EASE_INDUSTRIAL }}
+          className="relative z-10 mt-10 max-w-lg lg:mt-auto"
         >
-          <h2 className="font-display text-4xl uppercase leading-[0.92] text-[#FFFFFF] sm:text-6xl lg:text-7xl">
+          <h2 className="font-display text-4xl uppercase leading-[0.94] text-[#FFFFFF] sm:text-5xl xl:text-[62px]">
             {headlineTop}
             <br />
-            <span className="inline-flex items-center gap-3 sm:gap-4">
+            <span className="inline-flex items-center gap-3">
               <span>{headlineBottom}</span>
-              <ArrowRight className="h-8 w-8 stroke-[3] text-[#B6FF00] sm:h-12 sm:w-12" aria-hidden="true" />
+              <ArrowRight className="h-8 w-8 stroke-[3] text-[#B6FF00] xl:h-11 xl:w-11" aria-hidden="true" />
             </span>
           </h2>
           {tagline && (
-            <p className="mt-3 font-condensed text-lg font-bold uppercase tracking-wider text-[#E7E7E4]">
+            <p className="mt-2.5 font-condensed text-sm font-bold uppercase tracking-wider text-[#D6D6D2] sm:text-base">
               {tagline}
             </p>
           )}
         </motion.div>
       </div>
 
-      {/* RIGHT: Concrete White Auth Surface */}
-      <div className="bg-concrete flex flex-col justify-between p-5 text-[#050505] sm:p-7 lg:col-span-6">
+      {/* RIGHT: Clean Concrete Auth Surface */}
+      <div className="bg-concrete flex min-h-screen flex-col justify-between px-5 py-5 text-[#050505] sm:px-8 sm:py-6 lg:col-span-6">
         <div className="flex justify-end">
           <Link
             to={backTo}
-            className="inline-flex items-center gap-1.5 font-condensed text-sm font-bold uppercase tracking-wider text-[#050505] underline underline-offset-4 hover:bg-[#B6FF00] px-2 py-1"
+            className="inline-flex items-center gap-1.5 border border-[#050505]/20 bg-[#FFFFFF] px-3 py-1.5 font-condensed text-xs font-bold uppercase tracking-wider text-[#050505] transition-colors hover:border-[#050505] hover:bg-[#B6FF00]"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-3.5 w-3.5" />
             <span>{backLabel}</span>
           </Link>
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.08, ease: EASE_INDUSTRIAL }}
-          className="mx-auto my-3 w-full max-w-md"
+          transition={{ duration: 0.5, delay: 0.06, ease: EASE_INDUSTRIAL }}
+          className="mx-auto my-auto w-full max-w-[500px] py-4"
         >
           {children}
         </motion.div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#050505]/20 pt-4 font-condensed text-[11px] font-bold uppercase tracking-widest text-[#292929]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#050505]/15 pt-3 font-condensed text-[11px] font-bold uppercase tracking-widest text-[#525252]">
           <span>@BRUTEFIT • THE CAGE HEADQUARTERS</span>
-          <span>© 2026 BRUTE|FIT. ALL RIGHTS RESERVED.</span>
+          <span>© 2026 BRUTE|FIT</span>
         </div>
       </div>
     </div>

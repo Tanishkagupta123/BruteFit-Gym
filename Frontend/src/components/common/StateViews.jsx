@@ -65,6 +65,79 @@ export function SuccessReplyCard({
   )
 }
 
+export function BookingConfirmationTicket({
+  badge = 'CONFIRMED',
+  referenceId,
+  title,
+  message,
+  details = [],
+  className = '',
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.25, ease: EASE_INDUSTRIAL }}
+      role="status"
+      aria-live="polite"
+      className={`overflow-hidden rounded-sm border border-[#D4D4D8] border-l-4 border-l-[#10b981] bg-[#FFFFFF] text-[#050505] shadow-[0_8px_22px_rgba(5,5,5,0.08)] ${className}`}
+    >
+      {/* Ticket Status Strip (Light — avoids double dark header inside modal) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E4E7] bg-[#FAFAFA] px-4 py-2.5 sm:px-5">
+        <div className="flex items-center gap-2">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#10b981]/15 text-[#059669]">
+            <CheckCircle2 className="h-3.5 w-3.5 stroke-[2.5]" />
+          </span>
+          <span className="font-condensed text-xs font-bold uppercase tracking-wider text-[#059669]">
+            {badge}
+          </span>
+        </div>
+        {referenceId && (
+          <span className="rounded-sm bg-[#111214] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#FFFFFF]">
+            #{referenceId}
+          </span>
+        )}
+      </div>
+
+      {/* Main Confirmation Message */}
+      <div className="px-4 py-4 sm:px-5">
+        {title && (
+          <h3 className="font-display text-2xl uppercase leading-tight text-[#050505] sm:text-[26px]">
+            {title}
+          </h3>
+        )}
+        {message && (
+          <p className="mt-1.5 text-sm leading-relaxed text-[#3F3F46]">{message}</p>
+        )}
+      </div>
+
+      {/* Perforated Details Strip */}
+      {details.length > 0 && (
+        <div
+          className={`grid gap-3 border-t border-dashed border-[#D4D4D8] bg-[#FAFAFA] px-4 py-3 sm:px-5 ${
+            details.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
+          }`}
+        >
+          {details.map((item) => (
+            <div key={item.label}>
+              <div className="font-condensed text-[11px] font-bold uppercase tracking-wider text-[#525252]">
+                {item.label}
+              </div>
+              <div
+                className={`mt-0.5 font-display text-lg uppercase leading-snug ${
+                  item.highlight ? 'text-[#059669]' : 'text-[#050505]'
+                }`}
+              >
+                {item.value}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </motion.div>
+  )
+}
+
 export function LoadingState({ message = 'LOADING BRUTE|FIT MODULE...' }) {
   return (
     <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 border-4 border-[#050505] bg-[#E7E7E4] p-8 text-[#050505]">

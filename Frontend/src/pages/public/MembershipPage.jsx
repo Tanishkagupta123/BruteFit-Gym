@@ -1,16 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Check, CheckCircle2, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import membershipHeroImg from '../../assets/images/membership-hero.jpg'
+import membershipHeroImg from '../../assets/images/membership-hero.webp'
 import BruteButton from '../../components/common/BruteButton'
 import BruteModal from '../../components/common/BruteModal'
-import {
-  BruteHeroFrame,
-  BruteKineticTicker,
-  BruteReveal,
-  BruteStatStrip,
-} from '../../components/common/MotionPrimitives'
+import { BruteHeroFrame, BruteKineticTicker, BruteReveal, BruteStatStrip } from '../../components/common/MotionPrimitives'
+import { BookingConfirmationTicket } from '../../components/common/StateViews'
 import BruteInput from '../../components/forms/BruteInput'
 import {
   MEMBERSHIP_COMPARISON,
@@ -25,10 +20,11 @@ import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
 export default function MembershipPage() {
   const [billing, setBilling] = useState('annual')
   const [selectedPlan, setSelectedPlan] = useState(null)
+  const [reservedPass, setReservedPass] = useState(null)
   const [planForm, setPlanForm] = useState({ name: '', phone: '', email: '' })
   const [planErrors, setPlanErrors] = useState({})
   const [openFaqs, setOpenFaqs] = useState([0])
-  const { pushToast, submitJoinEnquiry } = useAppContext()
+  const { submitJoinEnquiry } = useAppContext()
 
   const toggleFaq = (idx) => {
     setOpenFaqs((prev) =>
@@ -48,24 +44,27 @@ export default function MembershipPage() {
       setPlanErrors(nextErrors)
       return
     }
-    submitJoinEnquiry({
+    const saved = submitJoinEnquiry({
       name: planForm.name,
       phone: planForm.phone,
       email: planForm.email,
       interest: `${selectedPlan.name} (${formatCurrency(selectedPlan.price)} / ${billing === 'annual' ? 'YEAR' : 'MONTH'})`,
       source: 'Membership Plan Modal',
     })
-    pushToast(`${selectedPlan.name} PASS RESERVED — OUR TEAM WILL CONNECT SHORTLY`)
+    setReservedPass({
+      ...saved,
+      planName: selectedPlan.name,
+      priceLabel: `${formatCurrency(selectedPlan.price)} / ${billing === 'annual' ? 'YEAR' : 'MONTH'}`,
+    })
     setPlanForm({ name: '', phone: '', email: '' })
     setPlanErrors({})
-    setSelectedPlan(null)
   }
 
   return (
     <div className="w-full min-w-0 overflow-x-clip bg-[#050505] text-[#FFFFFF]">
       {/* 1. HERO BANNER */}
       <section className="border-b-4 border-[#050505] bg-[#050505]">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:px-8 lg:py-14">
+        <div className="mx-auto grid w-full grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:px-8 lg:py-14">
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
@@ -81,7 +80,7 @@ export default function MembershipPage() {
               <span className="text-[#B6FF00]">DISCIPLINE.</span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-[#E7E7E4]">
-              Transparent gym memberships with zero hidden fees or long-term contracts. Upgrade, renew, and download GST receipts anytime inside the BRUTE|FIT Customer Portal.
+              Transparent gym memberships with zero hidden fees or long-term contracts. Upgrade, pause, and receive instant digital GST receipts directly from our club desk.
             </p>
 
             {/* Billing Switcher (Physical Toggle + Sliding Thumb Effect) */}
@@ -157,7 +156,7 @@ export default function MembershipPage() {
 
       {/* 2. PRICING TIERS */}
       <section className="border-b-4 border-[#050505] bg-concrete py-12 text-[#050505] lg:py-16">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {MEMBERSHIP_TIERS.map((tier, idx) => {
               const isAnnual = billing === 'annual'
@@ -267,12 +266,13 @@ export default function MembershipPage() {
                     type="button"
                     onClick={() => {
                       setPlanErrors({})
+                      setReservedPass(null)
                       setSelectedPlan({ ...tier, price })
                     }}
                     className={`brute-angle-both mt-8 flex w-full items-center justify-center gap-2 py-3.5 font-condensed text-sm font-bold uppercase tracking-wider ${
                       tier.featured
                         ? 'bg-[#B6FF00] text-[#050505] hover:bg-[#FFFFFF]'
-                        : 'border-2 border-[#050505] bg-[#050505] text-[#FFFFFF] hover:bg-[#B6FF00] hover:text-[#050505]'
+                        : 'bg-[#050505] text-[#FFFFFF] hover:bg-[#B6FF00] hover:text-[#050505]'
                     }`}
                   >
                     {tier.featured && (
@@ -293,7 +293,7 @@ export default function MembershipPage() {
 
       {/* 3. FEATURE COMPARISON MATRIX & FAQ */}
       <section className="border-b-4 border-[#050505] bg-concrete-alt py-12 text-[#050505] lg:py-16">
-        <div className="mx-auto max-w-[1440px] space-y-12 px-4 sm:px-6 lg:space-y-14 lg:px-8">
+        <div className="w-full space-y-12 px-4 sm:px-6 lg:space-y-14 lg:px-8">
           <BruteReveal>
             <h2 className="mb-5 font-display text-3xl uppercase sm:text-4xl lg:text-5xl">PLAN COMPARISON</h2>
             <div className="w-full min-w-0 overflow-x-auto border-4 border-[#050505] bg-[#FFFFFF] shadow-[6px_6px_0_#050505]">
@@ -422,7 +422,13 @@ export default function MembershipPage() {
       {/* Plan Enrollment Modal */}
       <BruteModal
         isOpen={Boolean(selectedPlan)}
-        title={selectedPlan ? `ENROLL: ${selectedPlan.name}` : ''}
+        title={
+          reservedPass
+            ? `PASS RESERVED: ${reservedPass.planName}`
+            : selectedPlan
+              ? `ENROLL: ${selectedPlan.name}`
+              : ''
+        }
         subtitle={
           selectedPlan
             ? `${formatCurrency(selectedPlan.price)} / ${billing === 'annual' ? 'YEAR' : 'MONTH'} (${billing.toUpperCase()})`
@@ -430,14 +436,55 @@ export default function MembershipPage() {
         }
         onClose={() => {
           setPlanErrors({})
+          setReservedPass(null)
           setSelectedPlan(null)
         }}
       >
-        {selectedPlan && (
-          <form onSubmit={handlePlanSubmit} noValidate className="space-y-4">
-            <p className="text-sm text-[#292929]">
-              Reserve your <strong>{selectedPlan.name}</strong> pass. Online Razorpay checkout and membership activation connect directly via the Customer Portal once backend APIs are linked.
-            </p>
+        {selectedPlan && reservedPass ? (
+          <div className="space-y-4">
+            <BookingConfirmationTicket
+              badge="MEMBERSHIP PASS RESERVED"
+              referenceId={reservedPass.id}
+              title={`Welcome to BRUTE|FIT, ${reservedPass.name}`}
+              message={`Our club desk will call ${reservedPass.phone} shortly and email your onboarding pass to ${reservedPass.email}.`}
+              details={[
+                { label: 'SELECTED PLAN', value: reservedPass.planName },
+                { label: 'LOCKED RATE', value: reservedPass.priceLabel, highlight: true },
+              ]}
+            />
+
+            <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
+              <BruteButton
+                variant="outlineDark"
+                size="sm"
+                onClick={() => {
+                  setReservedPass(null)
+                  setSelectedPlan(null)
+                }}
+              >
+                DONE
+              </BruteButton>
+              <BruteButton
+                to="/contact"
+                variant="lime"
+                size="sm"
+                angled
+                onClick={() => {
+                  setReservedPass(null)
+                  setSelectedPlan(null)
+                }}
+              >
+                <span>VISIT CLUB DESK</span>
+                <ArrowRight className="h-4 w-4 stroke-[2.5]" />
+              </BruteButton>
+            </div>
+          </div>
+        ) : (
+          selectedPlan && (
+            <form onSubmit={handlePlanSubmit} noValidate className="space-y-4">
+              <p className="text-sm text-[#292929]">
+                Submit your details below to lock in your <strong>{selectedPlan.name}</strong> membership rate and get instant floor onboarding from our club desk.
+              </p>
             <BruteInput
               id="plan-member-name"
               label="Full Name"
@@ -479,15 +526,14 @@ export default function MembershipPage() {
                 placeholder="rohan@example.com"
               />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-[#050505] pt-4">
-              <Link
-                to="/register"
-                className="font-condensed text-xs font-bold uppercase underline underline-offset-4"
-              >
-                CREATE FULL ACCOUNT →
-              </Link>
-              <div className="flex gap-3">
-                <BruteButton variant="outlineDark" onClick={() => setSelectedPlan(null)}>
+              <div className="flex justify-end gap-3 border-t-2 border-[#050505] pt-4">
+                <BruteButton
+                  variant="outlineDark"
+                  onClick={() => {
+                    setReservedPass(null)
+                    setSelectedPlan(null)
+                  }}
+                >
                   CANCEL
                 </BruteButton>
                 <BruteButton type="submit" variant="lime" angled>
@@ -495,8 +541,8 @@ export default function MembershipPage() {
                   <span>RESERVE PASS</span>
                 </BruteButton>
               </div>
-            </div>
-          </form>
+            </form>
+          )
         )}
       </BruteModal>
     </div>

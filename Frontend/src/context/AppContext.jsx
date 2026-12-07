@@ -8,11 +8,21 @@ import {
 import { INITIAL_GYM_ENQUIRIES } from '../data/adminPortalData'
 import { AppContext } from './appContextInstance'
 
+const ADMIN_AUTH_STORAGE_KEY = 'brutefit_admin_auth'
+
 export function AppProvider({ children }) {
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && window.sessionStorage.getItem(ADMIN_AUTH_STORAGE_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+
   const [activeUser, setActiveUser] = useState({
-    name: INITIAL_MEMBER_PROFILE.fullName,
-    email: INITIAL_MEMBER_PROFILE.email,
-    role: 'CUSTOMER',
+    name: 'Vikram Rathore',
+    email: 'admin@brutefit.in',
+    role: 'GYM_ADMIN',
     gymName: INITIAL_MEMBER_PROFILE.clubName,
   })
 
@@ -34,7 +44,7 @@ export function AppProvider({ children }) {
       id: 'notif-2',
       category: 'CLUB',
       title: '1-on-1 Form Review Confirmed',
-      message: 'Coach Ben scheduled your Heavy Lower Body + Bar Velocity check-in for tomorrow 07:00 AM.',
+      message: 'Coach Arjun scheduled your Heavy Lower Body + Bar Velocity check-in for tomorrow 07:00 AM.',
       time: '2h ago',
       read: false,
     },
@@ -109,6 +119,45 @@ export function AppProvider({ children }) {
 
   const approveGymEnquiry = useCallback((id) => {
     setGymEnquiries((prev) => prev.map((e) => (e.id === id ? { ...e, status: 'APPROVED' } : e)))
+  }, [])
+
+  const loginAdmin = useCallback(({ identifier, password }) => {
+    const cleanId = String(identifier || '').trim().toLowerCase()
+    const cleanDigits = cleanId.replace(/\D/g, '')
+    const validIds = ['admin@brutefit.in', 'vikram@brutefit.in', 'brutefit-admin']
+    const isPhoneMatch = cleanDigits === '9811455290' || cleanDigits === '919811455290'
+    const isIdValid = validIds.includes(cleanId) || isPhoneMatch
+    const isPassValid = String(password || '') === 'Brute@2026'
+
+    if (!isIdValid || !isPassValid) {
+      return {
+        ok: false,
+        error: 'Invalid admin credentials. Check email/phone and passcode.',
+      }
+    }
+
+    try {
+      window.sessionStorage.setItem(ADMIN_AUTH_STORAGE_KEY, '1')
+    } catch {
+      // Ignore storage failures in restricted contexts
+    }
+    setIsAdminAuthenticated(true)
+    setActiveUser((prev) => ({
+      ...prev,
+      name: 'Vikram Rathore',
+      email: validIds.includes(cleanId) ? cleanId : 'admin@brutefit.in',
+      role: 'GYM_ADMIN',
+    }))
+    return { ok: true }
+  }, [])
+
+  const logoutAdmin = useCallback(() => {
+    try {
+      window.sessionStorage.removeItem(ADMIN_AUTH_STORAGE_KEY)
+    } catch {
+      // Ignore storage failures
+    }
+    setIsAdminAuthenticated(false)
   }, [])
 
   const pushToast = useCallback((message, variant = 'lime') => {
@@ -264,6 +313,9 @@ export function AppProvider({ children }) {
       gymEnquiries,
       submitJoinEnquiry,
       approveGymEnquiry,
+      isAdminAuthenticated,
+      loginAdmin,
+      logoutAdmin,
     }),
     [
       activeUser,
@@ -291,6 +343,9 @@ export function AppProvider({ children }) {
       gymEnquiries,
       submitJoinEnquiry,
       approveGymEnquiry,
+      isAdminAuthenticated,
+      loginAdmin,
+      logoutAdmin,
     ],
   )
 

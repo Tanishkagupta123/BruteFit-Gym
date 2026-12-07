@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion'
 import { Menu, Phone, X } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import logoCrest from '../../assets/images/logo-crest.png'
+import logoCrest from '../../assets/images/logo-crest.webp'
 import { PUBLIC_NAV_LINKS } from '../../data/navigationData'
 import { useAppContext } from '../../hooks/useAppContext'
 import BruteButton from '../common/BruteButton'
@@ -25,7 +25,7 @@ export default function PublicNavbar() {
         className="h-[3px] w-full origin-left bg-[#B6FF00]"
         aria-hidden="true"
       />
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:gap-6 lg:px-8 lg:py-4">
+      <div className="flex w-full items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:gap-6 lg:px-10 lg:py-4 xl:px-14">
         <NavLink
           to="/"
           onClick={() => setMobileOpen(false)}
@@ -133,7 +133,7 @@ export default function PublicNavbar() {
           >
             <nav
               aria-label="Mobile navigation"
-              className="mx-auto grid max-w-[1440px] grid-cols-2 gap-2 px-4 py-4 sm:grid-cols-4 sm:px-6"
+              className="grid w-full grid-cols-2 gap-2 px-4 py-4 sm:grid-cols-4 sm:px-6"
             >
               {PUBLIC_NAV_LINKS.map((item) => {
                 const isActive =
@@ -159,7 +159,7 @@ export default function PublicNavbar() {
               })}
             </nav>
 
-            <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-3 border-t border-[#292929] px-4 py-3 sm:px-6">
+            <div className="flex w-full flex-wrap items-center gap-3 border-t border-[#292929] px-4 py-3 sm:px-6">
               <button
                 type="button"
                 onClick={() => {
@@ -179,7 +179,7 @@ export default function PublicNavbar() {
                 }}
                 className="flex flex-1 items-center justify-center border-2 border-[#B6FF00] bg-[#B6FF00] px-4 py-2.5 font-condensed text-xs font-bold uppercase tracking-wider text-[#050505]"
               >
-                MEMBER PORTAL / JOIN
+                JOIN NOW
               </button>
             </div>
           </motion.div>

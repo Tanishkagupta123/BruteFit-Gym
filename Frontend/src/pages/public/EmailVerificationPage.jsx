@@ -1,7 +1,7 @@
 import { ArrowRight, CheckCircle2, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import galleryKettlebellImg from '../../assets/images/gallery-kettlebell.jpg'
+import galleryKettlebellImg from '../../assets/images/gallery-kettlebell.webp'
 import BruteButton from '../../components/common/BruteButton'
 import BruteInput from '../../components/forms/BruteInput'
 import AuthSplitShell from '../../components/layout/AuthSplitShell'
@@ -49,9 +49,9 @@ export default function EmailVerificationPage() {
               variant="lime"
               angled
               className="w-full"
-              onClick={() => navigate('/customer')}
+              onClick={() => navigate('/gym-admin')}
             >
-              <span>GO TO CUSTOMER PORTAL</span>
+              <span>OPEN GYM ADMIN</span>
               <ArrowRight className="h-4 w-4" />
             </BruteButton>
           </div>

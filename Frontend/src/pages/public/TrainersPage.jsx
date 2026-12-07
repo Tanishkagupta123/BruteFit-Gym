@@ -2,20 +2,17 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Check, CheckCircle2, Pause, Play } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import cardioAssaultBikeImg from '../../assets/images/cardio-assault-bike.jpg'
-import heroDeadliftImg from '../../assets/images/hero-deadlift.jpg'
-import trainerBenImg from '../../assets/images/trainer-ben.jpg'
-import trainerChrisImg from '../../assets/images/trainer-chris.jpg'
-import trainerElenaCutout from '../../assets/images/trainer-elena-cutout.png'
-import trainerZoeImg from '../../assets/images/trainer-zoe.jpg'
-import trainersHeroCoed from '../../assets/images/trainers-hero-coed.jpg'
+import trainerBenImg from '../../assets/images/trainer-ben.webp'
+import trainerChrisImg from '../../assets/images/trainer-chris.webp'
+import trainerMeeraImg from '../../assets/images/trainer-meera.webp'
+import trainerRohanImg from '../../assets/images/trainer-rohan.webp'
+import trainerVikramImg from '../../assets/images/trainer-vikram.webp'
+import trainerZoeImg from '../../assets/images/trainer-zoe.webp'
+import trainersHeroCoed from '../../assets/images/trainers-hero-coed.webp'
 import BruteButton from '../../components/common/BruteButton'
 import BruteModal from '../../components/common/BruteModal'
-import {
-  BruteHeroFrame,
-  BruteKineticTicker,
-  BruteReveal,
-} from '../../components/common/MotionPrimitives'
+import { BruteHeroFrame, BruteKineticTicker, BruteReveal } from '../../components/common/MotionPrimitives'
+import { BookingConfirmationTicket } from '../../components/common/StateViews'
 import BruteInput from '../../components/forms/BruteInput'
 import BruteSelect from '../../components/forms/BruteSelect'
 import {
@@ -30,18 +27,18 @@ const TRAINER_IMAGES = {
   ben: trainerBenImg,
   zoe: trainerZoeImg,
   chris: trainerChrisImg,
-  marcus: cardioAssaultBikeImg,
-  elena: trainerElenaCutout,
-  devon: heroDeadliftImg,
+  marcus: trainerVikramImg,
+  elena: trainerMeeraImg,
+  devon: trainerRohanImg,
 }
 
 const TRAINER_IMAGE_CLASSES = {
-  ben: 'object-cover object-top',
-  zoe: 'object-cover object-top',
-  chris: 'object-cover object-top',
-  elena: 'object-contain object-bottom pt-2',
-  devon: 'object-cover object-[76%_16%]',
-  marcus: 'object-cover object-[58%_14%]',
+  ben: 'object-cover object-[50%_14%]',
+  zoe: 'object-cover object-[50%_14%]',
+  chris: 'object-cover object-[50%_14%]',
+  elena: 'object-cover object-[50%_14%]',
+  devon: 'object-cover object-[50%_26%]',
+  marcus: 'object-cover object-[50%_14%]',
 }
 
 const CATEGORIES = ['ALL', 'STRENGTH', 'CONDITIONING', 'OLYMPIC', 'MOBILITY']
@@ -49,11 +46,12 @@ const CATEGORIES = ['ALL', 'STRENGTH', 'CONDITIONING', 'OLYMPIC', 'MOBILITY']
 export default function TrainersPage() {
   const [filter, setFilter] = useState('ALL')
   const [bookingCoach, setBookingCoach] = useState(null)
+  const [bookedCoachPass, setBookedCoachPass] = useState(null)
   const [selectedSlot, setSelectedSlot] = useState('')
   const [coachForm, setCoachForm] = useState({ name: '', phone: '', email: '' })
   const [coachErrors, setCoachErrors] = useState({})
   const [marqueePaused, setMarqueePaused] = useState(false)
-  const { pushToast, submitJoinEnquiry } = useAppContext()
+  const { submitJoinEnquiry } = useAppContext()
 
   const filteredTrainers = useMemo(() => {
     if (filter === 'ALL') return TRAINERS_ROSTER
@@ -62,6 +60,7 @@ export default function TrainersPage() {
 
   const openBookingModal = (coach) => {
     setCoachErrors({})
+    setBookedCoachPass(null)
     setBookingCoach(coach)
     setSelectedSlot(coach.nextSlots[0] || '')
   }
@@ -78,24 +77,28 @@ export default function TrainersPage() {
       setCoachErrors(nextErrors)
       return
     }
-    submitJoinEnquiry({
+    const saved = submitJoinEnquiry({
       name: coachForm.name,
       phone: coachForm.phone,
       email: coachForm.email,
       interest: `1-on-1 Coaching with ${bookingCoach.name} (${selectedSlot})`,
       source: 'Trainers Roster Modal',
     })
-    pushToast(`SESSION REQUESTED WITH ${bookingCoach.name} (${selectedSlot})`)
+    setBookedCoachPass({
+      ...saved,
+      coachName: bookingCoach.name,
+      coachRole: bookingCoach.role,
+      slot: selectedSlot,
+    })
     setCoachForm({ name: '', phone: '', email: '' })
     setCoachErrors({})
-    setBookingCoach(null)
   }
 
   return (
     <div className="w-full min-w-0 overflow-x-clip bg-[#050505] text-[#FFFFFF]">
       {/* 1. HERO SECTION matching reference screenshot */}
       <section className="relative overflow-hidden border-b-4 border-[#050505] bg-[#050505]">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:px-8 lg:py-14">
+        <div className="mx-auto grid w-full grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:px-8 lg:py-14">
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
@@ -137,7 +140,7 @@ export default function TrainersPage() {
 
         {/* Filter Bar */}
         <div className="border-t-4 border-[#050505] bg-[#B6FF00] px-4 py-3.5 text-[#050505] sm:px-6 lg:px-8">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="mx-auto flex w-full flex-wrap items-center justify-between gap-3 sm:gap-4">
             <span className="font-display text-xl uppercase sm:text-2xl">SPECIALTY FILTER:</span>
             <div className="flex flex-wrap gap-2">
               {CATEGORIES.map((cat) => {
@@ -170,7 +173,7 @@ export default function TrainersPage() {
 
       {/* 2. FORGED BY EXPERTS GRID */}
       <section id="roster" className="border-b-4 border-[#050505] bg-concrete py-12 text-[#050505] lg:py-16">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <BruteReveal className="mb-8 lg:mb-10">
             <h2 className="font-display text-4xl uppercase leading-[0.9] text-[#050505] sm:text-6xl lg:text-[68px]">
               FORGED BY EXPERTS.
@@ -321,7 +324,7 @@ export default function TrainersPage() {
 
       {/* 4. BOOK A COACH CTA BANNER */}
       <section className="bg-[#B6FF00] py-8 text-[#050505]">
-        <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-5 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
+        <div className="mx-auto flex w-full flex-col items-start justify-between gap-5 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
           <h2 className="font-display text-3xl uppercase leading-none sm:text-4xl lg:text-5xl">
             TRAIN WITH THE BEST. BOOK A SESSION NOW.
           </h2>
@@ -339,12 +342,48 @@ export default function TrainersPage() {
       {/* 1-on-1 Coaching Booking Modal */}
       <BruteModal
         isOpen={Boolean(bookingCoach)}
-        title={bookingCoach ? `BOOK 1-ON-1 WITH ${bookingCoach.name}` : ''}
+        title={
+          bookedCoachPass
+            ? `SESSION BOOKED: ${bookedCoachPass.coachName}`
+            : bookingCoach
+              ? `BOOK 1-ON-1 WITH ${bookingCoach.name}`
+              : ''
+        }
         subtitle={bookingCoach ? `${bookingCoach.role} • ${bookingCoach.discipline}` : ''}
-        onClose={() => setBookingCoach(null)}
+        onClose={() => {
+          setBookedCoachPass(null)
+          setCoachErrors({})
+          setBookingCoach(null)
+        }}
       >
-        {bookingCoach && (
-          <form onSubmit={handleCoachBookingSubmit} noValidate className="space-y-4">
+        {bookingCoach && bookedCoachPass ? (
+          <div className="space-y-4">
+            <BookingConfirmationTicket
+              badge="1-ON-1 COACHING CONFIRMED"
+              referenceId={bookedCoachPass.id}
+              title={`Session Reserved for ${bookedCoachPass.name}`}
+              message={`We'll reach out on ${bookedCoachPass.phone} and send session notes to ${bookedCoachPass.email}.`}
+              details={[
+                { label: 'COACH', value: `${bookedCoachPass.coachName} (${bookedCoachPass.coachRole})` },
+                { label: 'BOOKED SLOT', value: bookedCoachPass.slot, highlight: true },
+              ]}
+            />
+            <div className="flex justify-end pt-1">
+              <BruteButton
+                variant="black"
+                size="sm"
+                onClick={() => {
+                  setBookedCoachPass(null)
+                  setBookingCoach(null)
+                }}
+              >
+                DONE
+              </BruteButton>
+            </div>
+          </div>
+        ) : (
+          bookingCoach && (
+            <form onSubmit={handleCoachBookingSubmit} noValidate className="space-y-4">
             <BruteInput
               id="coach-book-name"
               label="Your Full Name"
@@ -393,16 +432,23 @@ export default function TrainersPage() {
               onChange={(e) => setSelectedSlot(e.target.value)}
               options={bookingCoach.nextSlots}
             />
-            <div className="flex justify-end gap-3 border-t-2 border-[#050505] pt-4">
-              <BruteButton variant="outlineDark" onClick={() => setBookingCoach(null)}>
-                CANCEL
-              </BruteButton>
-              <BruteButton type="submit" variant="lime" angled>
-                <CheckCircle2 className="h-4 w-4" />
-                <span>CONFIRM BOOKING</span>
-              </BruteButton>
-            </div>
-          </form>
+              <div className="flex justify-end gap-3 border-t-2 border-[#050505] pt-4">
+                <BruteButton
+                  variant="outlineDark"
+                  onClick={() => {
+                    setBookedCoachPass(null)
+                    setBookingCoach(null)
+                  }}
+                >
+                  CANCEL
+                </BruteButton>
+                <BruteButton type="submit" variant="lime" angled>
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>CONFIRM BOOKING</span>
+                </BruteButton>
+              </div>
+            </form>
+          )
         )}
       </BruteModal>
     </div>

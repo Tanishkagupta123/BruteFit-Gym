@@ -1,12 +1,8 @@
 import { Bell, ExternalLink, Menu } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
 import { useAppContext } from '../../hooks/useAppContext'
-import { PORTAL_SWITCHER_ITEMS } from '../../data/navigationData'
 import BruteButton from '../common/BruteButton'
-import BruteDropdown from '../common/BruteDropdown'
 
 export default function DashboardTopbar({ sectionName, portalTag, onOpenMenu }) {
-  const navigate = useNavigate()
   const { activeUser, notifications, markAllNotificationsRead } = useAppContext()
   const unreadCount = notifications.filter((n) => !n.read).length
 
@@ -46,12 +42,6 @@ export default function DashboardTopbar({ sectionName, portalTag, onOpenMenu }) 
             </span>
           )}
         </button>
-
-        <BruteDropdown
-          label="SWITCH PORTAL"
-          items={PORTAL_SWITCHER_ITEMS}
-          onSelect={(item) => navigate(item.path)}
-        />
 
         <BruteButton to="/" variant="outlineDark" size="sm">
           <span>PUBLIC SITE</span>

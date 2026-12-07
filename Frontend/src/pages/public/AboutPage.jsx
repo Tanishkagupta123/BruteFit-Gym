@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import aboutWarehouseImg from '../../assets/images/about-warehouse.jpg'
-import galleryKettlebellImg from '../../assets/images/gallery-kettlebell.jpg'
+import aboutWarehouseImg from '../../assets/images/about-warehouse.webp'
+import colorAboutStoryImg from '../../assets/images/color-about-story.webp'
 import {
   BruteClipReveal,
   BruteHeroFrame,
@@ -23,7 +23,7 @@ export default function AboutPage() {
     <div className="w-full min-w-0 overflow-x-clip bg-[#050505] text-[#FFFFFF]">
       {/* 1. BLACK INDUSTRIAL HERO */}
       <section className="relative overflow-hidden border-b-4 border-[#050505] bg-[#050505]">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:px-8 lg:py-14">
+        <div className="mx-auto grid w-full grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:px-8 lg:py-14">
           <motion.div
             initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
@@ -76,7 +76,7 @@ export default function AboutPage() {
 
       {/* 2. PHILOSOPHY & CORE PILLARS */}
       <section className="border-b-4 border-[#050505] bg-concrete py-12 text-[#050505] lg:py-16">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+        <div className="mx-auto grid w-full grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
           <BruteReveal x={-36} className="flex flex-col justify-between gap-6 border-b-4 border-[#050505] pb-8 lg:col-span-5 lg:border-b-0 lg:border-r-4 lg:pb-0 lg:pr-8">
             <div>
               <BruteClipReveal>
@@ -104,9 +104,9 @@ export default function AboutPage() {
                 className="pointer-events-none absolute inset-0 z-10 origin-right bg-[#B6FF00]"
               />
               <img
-                src={galleryKettlebellImg}
-                alt="Kettlebell explosive swing inside raw warehouse gym"
-                className="h-56 w-full object-cover object-[50%_20%] grayscale contrast-125 transition-all duration-700 ease-out group-hover:scale-105 group-hover:grayscale-0"
+                src={colorAboutStoryImg}
+                alt="Indian coach guiding female athlete pulling heavy barbell deadlift on oak platform"
+                className="aspect-[16/10] w-full object-cover object-center grayscale-[75%] brightness-90 contrast-110 transition-all duration-500 ease-out group-hover:scale-105 group-hover:grayscale-0 group-hover:brightness-105 group-hover:contrast-110 group-hover:saturate-125"
               />
             </div>
           </BruteReveal>
@@ -146,7 +146,7 @@ export default function AboutPage() {
 
       {/* 3. FACILITY ZONES & EVOLUTION TIMELINE */}
       <section className="border-b-4 border-[#050505] bg-concrete-alt py-12 text-[#050505] lg:py-16">
-        <div className="mx-auto max-w-[1440px] space-y-12 px-4 sm:px-6 lg:space-y-14 lg:px-8">
+        <div className="w-full space-y-12 px-4 sm:px-6 lg:space-y-14 lg:px-8">
           <div>
             <BruteReveal className="flex flex-wrap items-end justify-between gap-4 border-b-4 border-[#050505] pb-4">
               <div>
@@ -221,7 +221,7 @@ export default function AboutPage() {
 
       {/* 4. BOTTOM CALL TO ACTION */}
       <section className="bg-[#B6FF00] py-10 text-[#050505]">
-        <BruteReveal className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
+        <BruteReveal className="mx-auto flex w-full flex-col items-start justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
           <div>
             <div className="font-condensed text-xs font-bold uppercase tracking-widest">
               NO EXCUSES • NO CONTRACT LOCK-INS

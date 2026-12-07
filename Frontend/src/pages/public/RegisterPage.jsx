@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import galleryRopesImg from '../../assets/images/gallery-ropes.jpg'
+import galleryRopesImg from '../../assets/images/gallery-ropes.webp'
 import BruteInput from '../../components/forms/BruteInput'
 import AuthSplitShell from '../../components/layout/AuthSplitShell'
 import { useAppContext } from '../../hooks/useAppContext'

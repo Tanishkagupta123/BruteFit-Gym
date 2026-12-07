@@ -1,7 +1,7 @@
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import aboutWarehouseImg from '../../assets/images/about-warehouse.jpg'
+import aboutWarehouseImg from '../../assets/images/about-warehouse.webp'
 import BruteButton from '../../components/common/BruteButton'
 import BruteInput from '../../components/forms/BruteInput'
 import AuthSplitShell from '../../components/layout/AuthSplitShell'
@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
             <div className="flex items-start gap-3">
               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#050505]" />
               <div className="text-sm font-medium text-[#050505]">
-                Reset instructions dispatched to <strong>{email}</strong> (mock flow ready for Django auth API).
+                Reset instructions dispatched to <strong>{email}</strong>. Enter the verification code to set a new passcode.
               </div>
             </div>
             <BruteButton to="/reset-password" variant="lime" angled className="w-full">
@@ -62,7 +62,7 @@ export default function ForgotPasswordPage() {
             />
             <button
               type="submit"
-              className="brute-angle-both flex w-full items-center justify-center gap-2 border-2 border-[#050505] bg-[#B6FF00] py-3.5 font-display text-2xl uppercase tracking-wider text-[#050505] shadow-[4px_4px_0_#050505] transition-colors hover:bg-[#050505] hover:text-[#B6FF00]"
+              className="brute-angle-both flex w-full items-center justify-center gap-2 bg-[#B6FF00] py-3.5 font-display text-2xl uppercase tracking-wider text-[#050505] transition-colors hover:bg-[#050505] hover:text-[#B6FF00]"
             >
               <span>SEND RESET CODE</span>
               <ArrowRight className="h-5 w-5 stroke-[2.5]" />

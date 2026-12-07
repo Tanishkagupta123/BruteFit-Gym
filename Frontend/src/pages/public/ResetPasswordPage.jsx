@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import gallerySquatImg from '../../assets/images/gallery-squat.jpg'
+import gallerySquatImg from '../../assets/images/gallery-squat.webp'
 import BruteInput from '../../components/forms/BruteInput'
 import AuthSplitShell from '../../components/layout/AuthSplitShell'
 import { useToast } from '../../hooks/useToast'

@@ -10,16 +10,16 @@ import {
 } from 'lucide-react'
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import deadliftBarbellImg from '../../assets/images/hero-deadlift.jpg'
-import heroDeadliftImg from '../../assets/images/gritty-deadlift.png'
-import serviceHyroxImg from '../../assets/images/service-hyrox.jpg'
-import serviceOlympicImg from '../../assets/images/service-olympic.jpg'
-import serviceRecoveryImg from '../../assets/images/service-recovery.jpg'
-import serviceStrengthWomanImg from '../../assets/images/service-strength-woman.jpg'
-import trainerBenImg from '../../assets/images/trainer-ben.jpg'
-import trainerChrisImg from '../../assets/images/trainer-chris.jpg'
-import trainerZoeImg from '../../assets/images/trainer-zoe.jpg'
-import trainersHeroCoedImg from '../../assets/images/trainers-hero-coed.jpg'
+import colorBarbellPullImg from '../../assets/images/color-barbell-pull.webp'
+import colorBattleRopesImg from '../../assets/images/color-battle-ropes.webp'
+import colorIndianDumbbellsImg from '../../assets/images/color-indian-dumbbells.webp'
+import colorSquatRackImg from '../../assets/images/color-squat-rack.webp'
+import colorTurfRacksImg from '../../assets/images/color-turf-racks.webp'
+import heroDeadliftImg from '../../assets/images/gritty-deadlift.webp'
+import serviceColorMobilityImg from '../../assets/images/service-color-mobility.webp'
+import trainerBenImg from '../../assets/images/trainer-ben.webp'
+import trainerChrisImg from '../../assets/images/trainer-chris.webp'
+import trainerZoeImg from '../../assets/images/trainer-zoe.webp'
 import {
   BruteClipReveal,
   BruteKineticTicker,
@@ -86,7 +86,7 @@ export default function HomePage() {
           />
         </motion.div>
 
-        <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
+        <div className="relative z-10 w-full px-4 py-14 sm:px-6 sm:py-20 lg:px-10 lg:py-28 xl:px-14">
           <div className="max-w-2xl">
             <h1 className="font-display text-5xl uppercase leading-[1.04] tracking-tight text-[#FFFFFF] sm:text-7xl lg:text-[88px]">
               <motion.span
@@ -156,15 +156,15 @@ export default function HomePage() {
       </section>
 
       {/* 3. ASYMMETRICAL TWO-COLUMN CONCRETE BODY */}
-      <section className="overflow-hidden bg-concrete text-[#050505]">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 lg:grid-cols-12">
+      <section className="overflow-hidden border-b-4 border-[#050505] bg-concrete text-[#050505]">
+        <div className="grid w-full grid-cols-1 lg:grid-cols-12">
           {/* LEFT COLUMN (5 cols on desktop) */}
           <div className="flex flex-col justify-between gap-8 border-b-4 border-[#050505] p-5 sm:gap-10 sm:p-6 lg:col-span-5 lg:border-b-0 lg:border-r-4 lg:p-8">
             {/* ABOUT THE GYM */}
             <BruteReveal x={-32} y={24} className="group/about grid grid-cols-1 items-start gap-5 sm:grid-cols-12">
               <div className="sm:col-span-6">
                 <BruteClipReveal>
-                  <h2 className="font-display text-4xl uppercase leading-[0.9] text-[#050505] transition-transform duration-200 group-hover/about:translate-x-1 sm:text-[52px]">
+                  <h2 className="font-display text-4xl uppercase leading-[1.05] text-[#050505] transition-transform duration-200 group-hover/about:translate-x-1 sm:text-[52px]">
                     ABOUT
                     <br />
                     THE GYM
@@ -180,18 +180,18 @@ export default function HomePage() {
                 className="overflow-hidden border-4 border-[#050505] bg-[#050505] shadow-[4px_4px_0_#050505] transition-shadow hover:shadow-[7px_7px_0_#B6FF00] sm:col-span-6"
               >
                 <img
-                  src={trainersHeroCoedImg}
-                  alt="Coaches guiding athlete on BRUTE FIT lifting deck"
-                  className="h-52 w-full object-cover object-[50%_20%] grayscale contrast-125 transition-all duration-700 ease-out hover:scale-110 hover:grayscale-0"
+                  src={colorTurfRacksImg}
+                  alt="Full-color BRUTE FIT strength and conditioning floor with hex dumbbells, battle ropes, and kettlebells"
+                  className="h-52 w-full object-cover object-center grayscale-[75%] brightness-90 contrast-110 transition-all duration-500 ease-out hover:scale-110 hover:grayscale-0 hover:brightness-105 hover:contrast-110 hover:saturate-125"
                 />
               </motion.div>
             </BruteReveal>
 
             {/* WHY CHOOSE US */}
             <div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <BruteClipReveal className="flex items-center">
-                  <h2 className="font-display text-4xl uppercase leading-[0.9] text-[#050505] sm:text-[48px]">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+                <BruteClipReveal className="col-span-2 flex items-center sm:col-span-1">
+                  <h2 className="font-display text-4xl uppercase leading-[1.04] text-[#050505] sm:text-[48px]">
                     WHY
                     <br className="hidden sm:inline" />{' '}
                     CHOOSE
@@ -214,14 +214,14 @@ export default function HomePage() {
                     >
                       <Link
                         to="/about"
-                        className="group relative flex min-h-[142px] flex-col justify-between overflow-hidden border-[3px] border-[#050505] bg-[#E7E7E4] p-4 pr-9 shadow-[4px_4px_0_#050505] transition-all duration-200 hover:bg-[#FFFFFF] hover:shadow-[7px_7px_0_#B6FF00]"
+                        className="group relative flex min-h-[128px] flex-col justify-between gap-3 overflow-hidden border-[3px] border-[#050505] bg-[#E7E7E4] p-3.5 pr-9 shadow-[4px_4px_0_#050505] transition-all duration-200 hover:bg-[#FFFFFF] hover:shadow-[7px_7px_0_#B6FF00] sm:min-h-[146px] sm:p-4 sm:pr-10"
                       >
                         <span
                           aria-hidden="true"
                           className="absolute inset-y-0 left-0 w-1.5 origin-top scale-y-0 bg-[#B6FF00] transition-transform duration-300 group-hover:scale-y-100"
                         />
-                        <IconComp className="mx-auto mt-1 h-9 w-9 stroke-[2.2] text-[#050505] transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-6" />
-                        <div className="font-display text-[19px] uppercase leading-[0.95] text-[#050505]">
+                        <IconComp className="mx-auto mt-1 h-8 w-8 stroke-[2.2] text-[#050505] transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-6 sm:h-9 sm:w-9" />
+                        <div className="font-display text-lg uppercase leading-[1.06] text-[#050505] sm:text-[19px]">
                           {card.title}
                         </div>
                         <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center bg-[#050505] text-[#B6FF00] transition-all duration-200 group-hover:h-8 group-hover:w-8 group-hover:bg-[#B6FF00] group-hover:text-[#050505]">
@@ -254,14 +254,14 @@ export default function HomePage() {
                   >
                     <Link
                       to="/trainers"
-                      className="group relative flex h-[238px] flex-col justify-end overflow-hidden border-[3px] border-[#050505] bg-[#D6D6D2] shadow-[4px_4px_0_#050505] transition-shadow duration-200 hover:shadow-[7px_7px_0_#B6FF00]"
+                      className="group relative flex h-[360px] flex-col justify-end overflow-hidden border-[3px] border-[#050505] bg-[#D6D6D2] shadow-[4px_4px_0_#050505] transition-shadow duration-200 hover:shadow-[7px_7px_0_#B6FF00] sm:h-[238px]"
                     >
                       {/* Clean framed dark concrete studio coach portrait */}
                       <div className="pointer-events-none absolute inset-x-0 top-0 bottom-10 z-10 overflow-hidden border-b-[3px] border-[#050505] bg-[#0B0B0B]">
                         <img
                           src={coach.image}
                           alt={`${coach.name} - ${coach.role}`}
-                          className="h-full w-full object-cover object-top grayscale contrast-125 transition-all duration-500 ease-out group-hover:scale-108 group-hover:grayscale-0"
+                          className="h-full w-full object-cover object-[50%_15%] grayscale contrast-125 transition-all duration-500 ease-out group-hover:scale-108 group-hover:grayscale-0"
                         />
                       </div>
 
@@ -361,39 +361,39 @@ export default function HomePage() {
               <div className="grid grid-cols-2 gap-3 sm:h-[280px] sm:grid-cols-12 sm:grid-rows-2">
                 {[
                   {
-                    src: deadliftBarbellImg,
-                    alt: 'Athlete gripping heavy deadlift barbell',
-                    tag: 'DEADLIFT PR',
+                    src: colorIndianDumbbellsImg,
+                    alt: 'Indian fitness athlete curling heavy hex dumbbells on commercial gym rack floor',
+                    tag: 'STRENGTH FLOOR',
                     span: 'col-span-2 h-44 sm:h-auto sm:col-span-5 sm:row-span-2',
-                    pos: 'object-[68%_20%]',
+                    pos: 'object-[50%_15%]',
                   },
                   {
-                    src: serviceStrengthWomanImg,
-                    alt: 'Female athlete performing heavy barbell back squat',
+                    src: colorSquatRackImg,
+                    alt: 'Athlete performing heavy barbell back squat inside steel power cage',
                     tag: 'POWER RACKS',
                     span: 'col-span-1 h-32 sm:h-auto sm:col-span-4',
-                    pos: 'object-[50%_25%]',
+                    pos: 'object-[50%_20%]',
                   },
                   {
-                    src: serviceHyroxImg,
-                    alt: 'Hybrid athlete pushing weighted sled on turf',
-                    tag: 'HYBRID SLED',
+                    src: colorBattleRopesImg,
+                    alt: 'Athlete executing high-output battle ropes conditioning intervals',
+                    tag: 'METCON ENGINE',
                     span: 'col-span-1 h-32 sm:h-auto sm:col-span-3',
-                    pos: 'object-[50%_25%]',
+                    pos: 'object-[35%_25%]',
                   },
                   {
-                    src: serviceOlympicImg,
-                    alt: 'Olympic weightlifter locking out clean and jerk',
-                    tag: 'OLYMPIC DECK',
+                    src: colorBarbellPullImg,
+                    alt: 'Athlete gripping heavy competition barbell plates for deadlift',
+                    tag: 'OLYMPIC LIFTING',
                     span: 'col-span-1 h-32 sm:h-auto sm:col-span-3',
                     pos: 'object-center',
                   },
                   {
-                    src: serviceRecoveryImg,
-                    alt: 'Cold plunge tub and infrared sauna recovery lab',
-                    tag: 'RECOVERY LAB',
+                    src: serviceColorMobilityImg,
+                    alt: 'Indian instructor leading group core mobility and stretching session',
+                    tag: 'MOBILITY LAB',
                     span: 'col-span-1 h-32 sm:h-auto sm:col-span-4',
-                    pos: 'object-center',
+                    pos: 'object-[50%_18%]',
                   },
                 ].map((photo, idx) => (
                   <motion.div
@@ -413,7 +413,7 @@ export default function HomePage() {
                       <img
                         src={photo.src}
                         alt={photo.alt}
-                        className={`h-full w-full object-cover ${photo.pos} grayscale contrast-125 transition-all duration-500 ease-out group-hover:scale-110 group-hover:brightness-75`}
+                        className={`h-full w-full object-cover ${photo.pos} grayscale-[75%] brightness-90 contrast-110 transition-all duration-500 ease-out group-hover:scale-110 group-hover:grayscale-0 group-hover:brightness-105 group-hover:contrast-110 group-hover:saturate-125`}
                       />
                       <div
                         aria-hidden="true"

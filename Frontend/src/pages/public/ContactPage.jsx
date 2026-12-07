@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, Clock, Mail, MapPin, Phone } from 'lucide-rea
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
-import contactHeroDeskImg from '../../assets/images/contact-hero-desk.jpg'
+import contactHeroDeskImg from '../../assets/images/contact-hero-desk.webp'
 import { BruteParallaxBox, BruteReveal } from '../../components/common/MotionPrimitives'
 import { SuccessReplyCard } from '../../components/common/StateViews'
 import { FieldError } from '../../components/forms/BruteInput'
@@ -78,7 +78,7 @@ export default function ContactPage() {
           />
         </motion.div>
 
-        <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+        <div className="relative z-10 w-full px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
@@ -118,7 +118,7 @@ export default function ContactPage() {
 
       {/* 2. CONCRETE INFO STRIP & SEND A MESSAGE + LOCATION MAP */}
       <section className="flex-1 bg-concrete py-12 text-[#050505] lg:py-14">
-        <div className="mx-auto max-w-[1440px] space-y-8 px-4 sm:px-6 lg:space-y-10 lg:px-8">
+        <div className="w-full space-y-8 px-4 sm:px-6 lg:space-y-10 lg:px-8">
           {/* 3 Contact Cards matching contac_Bruitefit.webp */}
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             <BruteReveal className="flex flex-col justify-between border-4 border-[#050505] bg-[#E7E7E4] p-6 shadow-[6px_6px_0_#050505] transition-all duration-200 hover:-translate-y-1 hover:bg-[#FFFFFF] hover:shadow-[8px_8px_0_#B6FF00]">
@@ -162,7 +162,9 @@ export default function ContactPage() {
                   <span>CALL NOW</span>
                 </button>
                 <a
-                  href={`mailto:${BRUTEFIT_LOCATION_CONFIG.emailAddress}`}
+                  href={BRUTEFIT_LOCATION_CONFIG.emailComposeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 font-condensed text-sm font-bold uppercase underline-offset-4 hover:underline"
                 >
                   <Mail className="h-4 w-4" />
@@ -324,7 +326,7 @@ export default function ContactPage() {
 
                 <button
                   type="submit"
-                  className="brute-angle-both w-full bg-[#B6FF00] border-2 border-[#050505] py-3.5 font-condensed text-base font-bold uppercase tracking-wider text-[#050505] hover:bg-[#050505] hover:text-[#B6FF00]"
+                  className="brute-angle-both w-full bg-[#B6FF00] py-3.5 font-condensed text-base font-bold uppercase tracking-wider text-[#050505] hover:bg-[#050505] hover:text-[#B6FF00]"
                 >
                   <span aria-hidden="true" className="brute-gleam-pingpong brute-gleam-pingpong--light" />
                   <span className="relative z-10">SEND MESSAGE</span>
