@@ -8,6 +8,10 @@ import PublicLayout from '../../layouts/PublicLayout'
 import { GymAdminEnquiriesPage } from '../../pages/gym-admin/GymAdminFinancePages'
 import AboutPage from '../../pages/public/AboutPage'
 import ContactPage from '../../pages/public/ContactPage'
+import GalleryPage from '../../pages/public/GalleryPage'
+import MembershipPage from '../../pages/public/MembershipPage'
+import ServicesPage from '../../pages/public/ServicesPage'
+import TrainersPage from '../../pages/public/TrainersPage'
 
 function renderWithAppRouter(initialRoute = '/about') {
   return render(
@@ -16,6 +20,10 @@ function renderWithAppRouter(initialRoute = '/about') {
         <Routes>
           <Route element={<PublicLayout />}>
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/trainers" element={<TrainersPage />} />
+            <Route path="/membership" element={<MembershipPage />} />
+            <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/contact" element={<ContactPage />} />
           </Route>
           <Route path="/gym-admin/enquiries" element={<GymAdminEnquiriesPage />} />
@@ -30,6 +38,24 @@ function renderWithAppRouter(initialRoute = '/about') {
 }
 
 describe('Public Navbar, Modals & Admin Enquiry Sync (Integration)', () => {
+  it('renders every public page when navigating directly from the navbar', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderWithAppRouter('/about')
+
+    const routes = [
+      { label: 'SERVICES', marker: '02 / TRAINING PROGRAMS & SYSTEMS' },
+      { label: 'TRAINERS', marker: '03 / PERFORMANCE ROSTER' },
+      { label: 'MEMBERSHIP', marker: '04 / ACCESS TIERS & PRICING' },
+      { label: 'GALLERY', marker: '05 / INSIDE THE IRON CAGE' },
+      { label: 'CONTACT', marker: '06 / CONTACT HEADQUARTERS' },
+    ]
+
+    for (const route of routes) {
+      await user.click(screen.getAllByRole('link', { name: route.label, exact: true })[0])
+      expect(await screen.findByText(route.marker)).toBeInTheDocument()
+    }
+  })
+
   it('toggles mobile navigation drawer open and closed via hamburger button', async () => {
     const user = userEvent.setup({ delay: null })
     renderWithAppRouter('/about')

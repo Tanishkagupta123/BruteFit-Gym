@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion'
 import { Phone } from 'lucide-react'
 import { useLayoutEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
@@ -7,7 +6,6 @@ import JoinAuthModal from '../components/auth/JoinAuthModal'
 import PublicFooter from '../components/layout/PublicFooter'
 import PublicNavbar from '../components/layout/PublicNavbar'
 import { useAppContext } from '../hooks/useAppContext'
-import { EASE_INDUSTRIAL } from '../utils/motionTokens'
 
 export default function PublicLayout() {
   const location = useLocation()
@@ -22,18 +20,9 @@ export default function PublicLayout() {
   return (
     <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#050505] text-[#FFFFFF]">
       <PublicNavbar />
-      <AnimatePresence mode="wait">
-        <motion.main
-          key={location.pathname}
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.42, ease: EASE_INDUSTRIAL }}
-          className="flex w-full min-w-0 flex-1 flex-col"
-        >
-          <Outlet />
-        </motion.main>
-      </AnimatePresence>
+      <main className="flex w-full min-w-0 flex-1 flex-col">
+        <Outlet />
+      </main>
       <PublicFooter />
 
       {/* Sleek Circular Floating Call Trigger (expands cleanly on hover) */}
