@@ -7,14 +7,14 @@ import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
 
 export default function WeeklyTimetableBlock({ mode = 'public' }) {
   const { openJoinModal, pushToast } = useAppContext()
-  const [activeDay, setActiveDay] = useState('MON')
+  const [activeDay, setActiveDay] = useState('DAY 1')
 
   const currentPlan =
     WEEKLY_WORKOUT_SCHEDULE.find((item) => item.dayKey === activeDay) || WEEKLY_WORKOUT_SCHEDULE[0]
 
   const handleBookWorkout = () => {
     if (mode === 'customer') {
-      pushToast(`BOOKED ${currentPlan.dayName} WORKOUT (${currentPlan.shortLabel})`)
+      pushToast(`BOOKED ${currentPlan.dayNumber} WORKOUT (${currentPlan.shortLabel})`)
     } else {
       openJoinModal('join')
     }
@@ -33,17 +33,17 @@ export default function WeeklyTimetableBlock({ mode = 'public' }) {
         <div>
           <div className="flex items-start gap-2 font-condensed text-[11px] font-bold uppercase tracking-[0.12em] text-[#292929] sm:items-center sm:text-xs sm:tracking-[0.22em]">
             <Calendar className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:mt-0" />
-            <span>MON – SUN TRAINING SCHEDULE • CLICK ANY DAY</span>
+            <span>7-DAY PROGRESSIVE SPLIT • START FROM DAY 01</span>
           </div>
           <h3 className="mt-1.5 font-display text-3xl uppercase leading-none text-[#050505] sm:text-4xl lg:text-5xl">
-            WEEKLY WORKOUT TIMETABLE
+            7-DAY WORKOUT TIMETABLE
           </h3>
         </div>
 
         {/* Interactive Day Buttons with Sliding Pill */}
         <div
           role="tablist"
-          aria-label="Select day of week"
+          aria-label="Select training cycle day"
           className="grid grid-cols-4 gap-1.5 sm:grid-cols-7"
         >
           {WEEKLY_WORKOUT_SCHEDULE.map((item, idx) => {
@@ -59,7 +59,7 @@ export default function WeeklyTimetableBlock({ mode = 'public' }) {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.25 }}
                 transition={{ duration: 0.3, delay: idx * 0.04, ease: EASE_INDUSTRIAL }}
-                className={`relative border-2 border-[#050505] px-1.5 py-2 text-center font-condensed text-xs font-bold uppercase tracking-wider transition-colors duration-200 sm:px-3 ${
+                className={`relative whitespace-nowrap border-2 border-[#050505] px-2 py-2 text-center font-condensed text-xs font-bold uppercase tracking-wider transition-colors duration-200 sm:px-2.5 ${
                   selected
                     ? 'text-[#B6FF00] shadow-[3px_3px_0_#B6FF00]'
                     : 'bg-[#FFFFFF] text-[#050505] hover:-translate-y-0.5 hover:bg-[#B6FF00]'
@@ -145,7 +145,7 @@ export default function WeeklyTimetableBlock({ mode = 'public' }) {
               >
                 <span aria-hidden="true" className="brute-gleam-pingpong brute-gleam-pingpong--light" />
                 <Dumbbell className="relative z-10 h-4 w-4 stroke-[2.5]" />
-                <span className="relative z-10">BOOK {currentPlan.dayName} WORKOUT</span>
+                <span className="relative z-10">BOOK {currentPlan.dayNumber} WORKOUT</span>
                 <ArrowRight className="relative z-10 h-4 w-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />
               </button>
             </div>
@@ -214,7 +214,7 @@ export default function WeeklyTimetableBlock({ mode = 'public' }) {
                 />
               )}
               <div className="relative z-10 font-condensed text-[10px] font-bold uppercase opacity-75">
-                {item.dayName}
+                {item.dayNumber}
               </div>
               <div className="relative z-10 mt-0.5 font-display text-base uppercase leading-tight">
                 {item.shortLabel}
