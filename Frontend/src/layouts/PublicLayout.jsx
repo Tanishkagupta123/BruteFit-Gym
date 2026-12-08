@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Phone } from 'lucide-react'
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import CallNowModal from '../components/auth/CallNowModal'
 import JoinAuthModal from '../components/auth/JoinAuthModal'
@@ -13,8 +13,10 @@ export default function PublicLayout() {
   const location = useLocation()
   const { openCallModal } = useAppContext()
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+  useLayoutEffect(() => {
+    // Reset before the new route paints so it never appears at the previous
+    // page's scroll position while the browser is still smoothly scrolling.
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [location.pathname])
 
   return (
