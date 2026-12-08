@@ -11,7 +11,7 @@ import serviceColorMobilityImg from '../../assets/images/service-color-mobility.
 import serviceColorStrengthImg from '../../assets/images/service-color-strength.webp'
 import BruteButton from '../../components/common/BruteButton'
 import BruteModal from '../../components/common/BruteModal'
-import { BruteHeroFrame, BruteKineticTicker } from '../../components/common/MotionPrimitives'
+import { BruteColorBox, BruteHeroFrame, BruteKineticTicker } from '../../components/common/MotionPrimitives'
 import { GALLERY_PHOTOS } from '../../data/publicPagesData'
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
 
@@ -143,11 +143,13 @@ export default function GalleryPage() {
                   onClick={() => setLightboxIdx(idx)}
                   className={`group relative ${category === 'ALL' ? item.span : 'col-span-1 lg:col-span-4'} overflow-hidden border-4 border-[#050505] bg-[#050505] text-left shadow-[5px_5px_0_#050505] transition-shadow duration-200 hover:shadow-[9px_9px_0_#B6FF00]`}
                 >
-                  <img
-                    src={PHOTO_MAP[item.imageKey]}
-                    alt={item.title}
-                    className={`h-full w-full object-cover ${PHOTO_POS_MAP[item.imageKey] || 'object-center'} grayscale-[75%] brightness-90 contrast-110 transition-all duration-500 ease-out group-hover:scale-110 group-hover:grayscale-0 group-hover:brightness-105 group-hover:contrast-110 group-hover:saturate-125`}
-                  />
+                  <BruteColorBox className="h-full w-full">
+                    <img
+                      src={PHOTO_MAP[item.imageKey]}
+                      alt={item.title}
+                      className={`brute-color-img h-full w-full object-cover ${PHOTO_POS_MAP[item.imageKey] || 'object-center'} group-hover:scale-110`}
+                    />
+                  </BruteColorBox>
 
                   <span className="absolute left-3 top-3 border-2 border-[#050505] bg-[#B6FF00] px-2.5 py-0.5 font-condensed text-xs font-bold uppercase text-[#050505] transition-colors duration-200 group-hover:bg-[#050505] group-hover:text-[#B6FF00]">
                     {item.category}

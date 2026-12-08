@@ -22,6 +22,7 @@ import trainerChrisImg from '../../assets/images/trainer-chris.webp'
 import trainerZoeImg from '../../assets/images/trainer-zoe.webp'
 import {
   BruteClipReveal,
+  BruteColorBox,
   BruteKineticTicker,
   BruteReveal,
   BruteStatStrip,
@@ -177,13 +178,15 @@ export default function HomePage() {
               <motion.div
                 whileHover={{ x: -3, y: -3 }}
                 transition={{ type: 'spring', stiffness: 360, damping: 22 }}
-                className="overflow-hidden border-4 border-[#050505] bg-[#050505] shadow-[4px_4px_0_#050505] transition-shadow hover:shadow-[7px_7px_0_#B6FF00] sm:col-span-6"
+                className="group overflow-hidden border-4 border-[#050505] bg-[#050505] shadow-[4px_4px_0_#050505] transition-shadow hover:shadow-[7px_7px_0_#B6FF00] sm:col-span-6"
               >
-                <img
-                  src={colorTurfRacksImg}
-                  alt="Full-color BRUTE FIT strength and conditioning floor with hex dumbbells, battle ropes, and kettlebells"
-                  className="h-52 w-full object-cover object-center grayscale-[75%] brightness-90 contrast-110 transition-all duration-500 ease-out hover:scale-110 hover:grayscale-0 hover:brightness-105 hover:contrast-110 hover:saturate-125"
-                />
+                <BruteColorBox className="h-52 w-full">
+                  <img
+                    src={colorTurfRacksImg}
+                    alt="Full-color BRUTE FIT strength and conditioning floor with hex dumbbells, battle ropes, and kettlebells"
+                    className="brute-color-img h-full w-full object-cover object-center group-hover:scale-110"
+                  />
+                </BruteColorBox>
               </motion.div>
             </BruteReveal>
 
@@ -410,11 +413,13 @@ export default function HomePage() {
                       data-cursor="media"
                       className="group relative block h-full w-full overflow-hidden border-[3px] border-[#050505] bg-[#050505] shadow-[3px_3px_0_#050505] transition-all duration-200 hover:shadow-[6px_6px_0_#B6FF00]"
                     >
-                      <img
-                        src={photo.src}
-                        alt={photo.alt}
-                        className={`h-full w-full object-cover ${photo.pos} grayscale-[75%] brightness-90 contrast-110 transition-all duration-500 ease-out group-hover:scale-110 group-hover:grayscale-0 group-hover:brightness-105 group-hover:contrast-110 group-hover:saturate-125`}
-                      />
+                      <BruteColorBox className="h-full w-full">
+                        <img
+                          src={photo.src}
+                          alt={photo.alt}
+                          className={`brute-color-img h-full w-full object-cover ${photo.pos} group-hover:scale-110`}
+                        />
+                      </BruteColorBox>
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 border-2 border-[#B6FF00] opacity-0 transition-opacity duration-200 group-hover:opacity-100"

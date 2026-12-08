@@ -479,3 +479,34 @@ input.brute-field:-webkit-autofill:focus {
     animation-duration: 72s;
   }
 }
+
+/* Interactive Media Color Reveal:
+   - Desktop (pointer hover): muted at rest, pops into full color on cursor hover
+   - Mobile & Tablet (no cursor / <= 1023px): automatically lights up in color as the card scrolls into view */
+.brute-color-img {
+  filter: grayscale(75%) brightness(0.9) contrast(1.1);
+  transition:
+    filter 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.brute-color-card:hover .brute-color-img,
+.group:hover .brute-color-img {
+  filter: grayscale(0%) brightness(1.05) contrast(1.1) saturate(1.25);
+}
+
+.brute-color-card:hover .brute-color-overlay,
+.group:hover .brute-color-overlay {
+  opacity: 0.25;
+}
+
+@media (max-width: 1023px), (hover: none), (pointer: coarse) {
+  .brute-color-card[data-inview='true'] .brute-color-img {
+    filter: grayscale(0%) brightness(1.05) contrast(1.1) saturate(1.25);
+    transform: scale(1.04);
+  }
+
+  .brute-color-card[data-inview='true'] .brute-color-overlay {
+    opacity: 0.25;
+  }
+}

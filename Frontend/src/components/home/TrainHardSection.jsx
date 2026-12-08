@@ -23,7 +23,7 @@ import { sanitizePhoneInput, validateLeadFields } from '../../utils/formValidati
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
 import BruteButton from '../common/BruteButton'
 import BruteModal from '../common/BruteModal'
-import { BruteParallaxBox, BruteReveal } from '../common/MotionPrimitives'
+import { BruteColorBox, BruteParallaxBox, BruteReveal } from '../common/MotionPrimitives'
 import WeeklyTimetableBlock from '../common/WeeklyTimetableBlock'
 import BruteInput from '../forms/BruteInput'
 
@@ -124,13 +124,15 @@ export default function TrainHardSection() {
                 transition={{ duration: 0.68, delay: 0.12, ease: EASE_INDUSTRIAL }}
                 className="pointer-events-none absolute inset-0 z-20 origin-right bg-[#B6FF00]"
               />
-              <BruteParallaxBox offset={18}>
-                <img
-                  src={serviceColorStrengthImg}
-                  alt="Indian coach guiding client on seated dumbbell shoulder press on sunlit training floor"
-                  className="h-[340px] w-full object-cover object-[50%_18%] grayscale-[75%] brightness-90 contrast-110 transition-all duration-500 ease-out group-hover:scale-105 group-hover:grayscale-0 group-hover:brightness-105 group-hover:contrast-110 group-hover:saturate-125 sm:h-[420px] lg:h-[460px]"
-                />
-              </BruteParallaxBox>
+              <BruteColorBox className="w-full">
+                <BruteParallaxBox offset={18}>
+                  <img
+                    src={serviceColorStrengthImg}
+                    alt="Indian coach guiding client on seated dumbbell shoulder press on sunlit training floor"
+                    className="brute-color-img h-[340px] w-full object-cover object-[50%_18%] group-hover:scale-105 sm:h-[420px] lg:h-[460px]"
+                  />
+                </BruteParallaxBox>
+              </BruteColorBox>
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/80 via-transparent to-transparent"
@@ -230,17 +232,19 @@ export default function TrainHardSection() {
                   data-cursor="media"
                   className="group relative block h-80 overflow-hidden border-4 border-[#050505] bg-[#050505] shadow-[6px_6px_0_#050505] transition-shadow duration-200 hover:shadow-[9px_9px_0_#B6FF00] sm:h-96"
                 >
-                  <img
-                    src={card.image}
-                    alt={card.alt}
-                    className={`h-full w-full object-cover ${card.pos || 'object-center'} grayscale-[75%] brightness-90 contrast-110 transition-all duration-500 ease-out group-hover:scale-110 group-hover:grayscale-0 group-hover:brightness-105 group-hover:contrast-110 group-hover:saturate-125`}
-                  />
+                  <BruteColorBox className="relative h-full w-full">
+                    <img
+                      src={card.image}
+                      alt={card.alt}
+                      className={`brute-color-img h-full w-full object-cover ${card.pos || 'object-center'} group-hover:scale-110`}
+                    />
 
-                  {/* Dark Overlay (subdued at rest, pulls back cleanly on hover to pop color) */}
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#050505]/90 via-[#050505]/45 to-[#050505]/25 transition-opacity duration-500 group-hover:opacity-25"
-                  />
+                    {/* Dark Overlay (subdued at rest, pulls back cleanly on hover or mobile scroll to pop color) */}
+                    <div
+                      aria-hidden="true"
+                      className="brute-color-overlay absolute inset-0 bg-gradient-to-t from-[#050505]/90 via-[#050505]/45 to-[#050505]/25 transition-opacity duration-500"
+                    />
+                  </BruteColorBox>
 
                   {/* Top Lime Tag */}
                   <span className="absolute left-4 top-4 border-2 border-[#050505] bg-[#B6FF00] px-2.5 py-0.5 font-condensed text-[11px] font-bold uppercase tracking-wider text-[#050505] transition-colors duration-200 group-hover:bg-[#050505] group-hover:text-[#B6FF00]">

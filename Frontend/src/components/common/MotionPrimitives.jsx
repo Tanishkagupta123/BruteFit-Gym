@@ -176,6 +176,25 @@ export function BruteCountText({ text }) {
   return <span ref={ref}>{displayValue}</span>
 }
 
+export function BruteColorBox({ children, className = '' }) {
+  const ref = useRef(null)
+  const inView = useInView(ref, {
+    once: false,
+    amount: 0.28,
+    margin: '-4% 0px -4% 0px',
+  })
+
+  return (
+    <div
+      ref={ref}
+      data-inview={inView ? 'true' : 'false'}
+      className={`brute-color-card ${className}`}
+    >
+      {children}
+    </div>
+  )
+}
+
 export function BruteStatStrip({
   items,
   borderClassName = 'border-t-4 border-[#050505]',

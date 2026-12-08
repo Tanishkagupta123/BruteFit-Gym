@@ -11,7 +11,7 @@ import serviceColorStrengthImg from '../../assets/images/service-color-strength.
 import serviceStrengthWomanImg from '../../assets/images/service-strength-woman.webp'
 import BruteButton from '../../components/common/BruteButton'
 import BruteModal from '../../components/common/BruteModal'
-import { BruteClipReveal, BruteHeroFrame, BruteKineticTicker, BruteReveal } from '../../components/common/MotionPrimitives'
+import { BruteClipReveal, BruteColorBox, BruteHeroFrame, BruteKineticTicker, BruteReveal } from '../../components/common/MotionPrimitives'
 import { BookingConfirmationTicket } from '../../components/common/StateViews'
 import StatusBadge from '../../components/common/StatusBadge'
 import WeeklyTimetableBlock from '../../components/common/WeeklyTimetableBlock'
@@ -204,16 +204,16 @@ export default function ServicesPage() {
                   className="group flex flex-col justify-between border-4 border-[#050505] bg-[#FFFFFF] shadow-[6px_6px_0_#050505] transition-shadow duration-200 hover:shadow-[9px_9px_0_#B6FF00]"
                 >
                   <div>
-                    <div className="relative aspect-[16/10] w-full overflow-hidden border-b-4 border-[#050505] bg-[#050505]">
+                    <BruteColorBox className="relative aspect-[16/10] w-full overflow-hidden border-b-4 border-[#050505] bg-[#050505]">
                       <img
                         src={IMAGE_MAP[service.imageKey] || colorSquatRackImg}
                         alt={service.title}
-                        className={`h-full w-full object-cover ${IMAGE_POS_MAP[service.imageKey] || 'object-center'} grayscale-[75%] brightness-90 contrast-110 transition-all duration-500 ease-out group-hover:scale-108 group-hover:grayscale-0 group-hover:brightness-105 group-hover:contrast-110 group-hover:saturate-125`}
+                        className={`brute-color-img h-full w-full object-cover ${IMAGE_POS_MAP[service.imageKey] || 'object-center'} group-hover:scale-108`}
                       />
                       <span className="absolute left-3 top-3 border-2 border-[#050505] bg-[#B6FF00] px-2.5 py-0.5 font-condensed text-xs font-bold uppercase text-[#050505] transition-colors duration-200 group-hover:bg-[#050505] group-hover:text-[#B6FF00]">
                         {service.category}
                       </span>
-                    </div>
+                    </BruteColorBox>
 
                     <div className="p-5">
                       <div className="flex items-center gap-4 font-condensed text-xs font-bold uppercase text-[#292929]">

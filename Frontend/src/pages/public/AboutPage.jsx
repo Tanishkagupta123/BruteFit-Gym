@@ -5,6 +5,7 @@ import aboutWarehouseImg from '../../assets/images/about-warehouse.webp'
 import colorAboutStoryImg from '../../assets/images/color-about-story.webp'
 import {
   BruteClipReveal,
+  BruteColorBox,
   BruteHeroFrame,
   BruteKineticTicker,
   BruteReveal,
@@ -103,11 +104,13 @@ export default function AboutPage() {
                 transition={{ duration: 0.65, delay: 0.1, ease: EASE_INDUSTRIAL }}
                 className="pointer-events-none absolute inset-0 z-10 origin-right bg-[#B6FF00]"
               />
-              <img
-                src={colorAboutStoryImg}
-                alt="Indian coach guiding female athlete pulling heavy barbell deadlift on oak platform"
-                className="aspect-[16/10] w-full object-cover object-center grayscale-[75%] brightness-90 contrast-110 transition-all duration-500 ease-out group-hover:scale-105 group-hover:grayscale-0 group-hover:brightness-105 group-hover:contrast-110 group-hover:saturate-125"
-              />
+              <BruteColorBox className="w-full">
+                <img
+                  src={colorAboutStoryImg}
+                  alt="Indian coach guiding female athlete pulling heavy barbell deadlift on oak platform"
+                  className="brute-color-img aspect-[16/10] w-full object-cover object-center group-hover:scale-105"
+                />
+              </BruteColorBox>
             </div>
           </BruteReveal>
 
