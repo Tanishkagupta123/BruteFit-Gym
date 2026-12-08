@@ -188,11 +188,11 @@ export default function GalleryPage() {
       >
         {activePhoto && (
           <div className="space-y-4">
-            <div className="overflow-hidden border-4 border-[#050505] bg-[#050505]">
+            <div className="aspect-video w-full overflow-hidden border-4 border-[#050505] bg-[#050505]">
               <img
                 src={PHOTO_MAP[activePhoto.imageKey]}
                 alt={activePhoto.title}
-                className="max-h-[420px] w-full object-cover contrast-105"
+                className="h-full w-full object-contain contrast-105"
               />
             </div>
             <p className="text-sm font-medium text-[#292929]">{activePhoto.caption}</p>
