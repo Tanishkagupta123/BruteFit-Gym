@@ -92,4 +92,18 @@ describe('Public Navbar, Modals & Admin Enquiry Sync (Integration)', () => {
     await user.click(within(rashiRow).getByRole('button', { name: 'APPROVE' }))
     expect(within(rashiRow).getByText('APPROVED')).toBeInTheDocument()
   })
+
+  it('shows inline COPIED confirmation inside CallNowModal when copying helpline number', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderWithAppRouter('/about')
+
+    await user.click(screen.getAllByRole('button', { name: 'CALL NOW' })[0])
+
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByText('CALL BRUTE|FIT DESK')).toBeInTheDocument()
+
+    await user.click(within(dialog).getByRole('button', { name: 'COPY NUMBER' }))
+    expect(within(dialog).getByRole('button', { name: 'COPIED ✓' })).toBeInTheDocument()
+    expect(within(dialog).getByText('NUMBER COPIED')).toBeInTheDocument()
+  })
 })

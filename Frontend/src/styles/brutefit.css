@@ -484,7 +484,7 @@ input.brute-field:-webkit-autofill:focus {
    - Desktop (pointer hover): muted at rest, pops into full color on cursor hover
    - Mobile & Tablet (no cursor / <= 1023px): automatically lights up in color as the card scrolls into view */
 .brute-color-img {
-  filter: grayscale(75%) brightness(0.9) contrast(1.1);
+  filter: grayscale(88%) brightness(0.84) contrast(1.08);
   transition:
     filter 0.55s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
@@ -492,7 +492,7 @@ input.brute-field:-webkit-autofill:focus {
 
 .brute-color-card:hover .brute-color-img,
 .group:hover .brute-color-img {
-  filter: grayscale(0%) brightness(1.05) contrast(1.1) saturate(1.25);
+  filter: grayscale(0%) brightness(1.05) contrast(1.1) saturate(1.28);
 }
 
 .brute-color-card:hover .brute-color-overlay,
@@ -502,7 +502,7 @@ input.brute-field:-webkit-autofill:focus {
 
 @media (max-width: 1023px), (hover: none), (pointer: coarse) {
   .brute-color-card[data-inview='true'] .brute-color-img {
-    filter: grayscale(0%) brightness(1.05) contrast(1.1) saturate(1.25);
+    filter: grayscale(0%) brightness(1.05) contrast(1.1) saturate(1.28);
     transform: scale(1.04);
   }
 

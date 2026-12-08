@@ -180,8 +180,8 @@ export function BruteColorBox({ children, className = '' }) {
   const ref = useRef(null)
   const inView = useInView(ref, {
     once: false,
-    amount: 0.28,
-    margin: '-4% 0px -4% 0px',
+    amount: 0.15,
+    margin: '-28% 0px -28% 0px',
   })
 
   return (

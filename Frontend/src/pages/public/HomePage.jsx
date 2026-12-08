@@ -12,7 +12,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import colorBarbellPullImg from '../../assets/images/color-barbell-pull.webp'
 import colorBattleRopesImg from '../../assets/images/color-battle-ropes.webp'
-import colorIndianDumbbellsImg from '../../assets/images/color-indian-dumbbells.webp'
+import colorKettlebellPressImg from '../../assets/images/color-kettlebell-press.webp'
 import colorSquatRackImg from '../../assets/images/color-squat-rack.webp'
 import colorTurfRacksImg from '../../assets/images/color-turf-racks.webp'
 import heroDeadliftImg from '../../assets/images/gritty-deadlift.webp'
@@ -364,11 +364,11 @@ export default function HomePage() {
               <div className="grid grid-cols-2 gap-3 sm:h-[280px] sm:grid-cols-12 sm:grid-rows-2">
                 {[
                   {
-                    src: colorIndianDumbbellsImg,
-                    alt: 'Indian fitness athlete curling heavy hex dumbbells on commercial gym rack floor',
-                    tag: 'STRENGTH FLOOR',
+                    src: colorKettlebellPressImg,
+                    alt: 'Strength athlete locking out heavy kettlebell overhead press in gym',
+                    tag: 'KETTLEBELL POWER',
                     span: 'col-span-2 h-44 sm:h-auto sm:col-span-5 sm:row-span-2',
-                    pos: 'object-[50%_15%]',
+                    pos: 'object-[50%_20%]',
                   },
                   {
                     src: colorSquatRackImg,
