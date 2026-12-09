@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, Check, CheckCircle2, Pause, Play } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, CheckCircle2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import trainerBenImg from '../../assets/images/trainer-ben.webp'
@@ -50,7 +50,6 @@ export default function TrainersPage() {
   const [selectedSlot, setSelectedSlot] = useState('')
   const [coachForm, setCoachForm] = useState({ name: '', phone: '', email: '' })
   const [coachErrors, setCoachErrors] = useState({})
-  const [marqueePaused, setMarqueePaused] = useState(false)
   const { submitJoinEnquiry } = useAppContext()
 
   const filteredTrainers = useMemo(() => {
@@ -262,33 +261,13 @@ export default function TrainersPage() {
                 </div>
                 <div className="font-display text-3xl uppercase">TRAINER EXPERTISE</div>
               </div>
-              <button
-                type="button"
-                onClick={() => setMarqueePaused((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 border-2 border-[#050505] bg-[#FFFFFF] px-3 py-1.5 font-condensed text-xs font-bold uppercase tracking-wider text-[#050505] shadow-[3px_3px_0_#050505] transition-colors hover:bg-[#B6FF00]"
-              >
-                {marqueePaused ? (
-                  <>
-                    <Play className="h-3.5 w-3.5 stroke-[2.5]" />
-                    <span>RESUME MARQUEE</span>
-                  </>
-                ) : (
-                  <>
-                    <Pause className="h-3.5 w-3.5 stroke-[2.5]" />
-                    <span>PAUSE MARQUEE</span>
-                  </>
-                )}
-              </button>
             </div>
 
             <div
               className="brute-marquee-viewport overflow-hidden border-4 border-[#050505] bg-[#FFFFFF] shadow-[5px_5px_0_#050505]"
               aria-label="Trainer expertise highlights"
             >
-              <div
-                className="brute-marquee-track"
-                data-paused={marqueePaused ? 'true' : 'false'}
-              >
+              <div className="brute-marquee-track">
                 {[0, 1].map((loopCopy) => (
                   <div
                     key={loopCopy}

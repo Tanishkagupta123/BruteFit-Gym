@@ -7,6 +7,7 @@ import BruteButton from '../common/BruteButton'
 import BruteModal from '../common/BruteModal'
 import { SuccessReplyCard } from '../common/StateViews'
 import { FieldError } from '../forms/BruteInput'
+import BruteSelectMenu from '../forms/BruteSelectMenu'
 
 export default function JoinAuthModal() {
   const { joinModalMode, closeJoinModal, submitJoinEnquiry, pushToast } = useAppContext()
@@ -172,17 +173,18 @@ export default function JoinAuthModal() {
               >
                 PREFERRED PLAN
               </label>
-              <select
+              <BruteSelectMenu
                 id="join-pop-plan"
+                label="PREFERRED PLAN"
+                options={[
+                  'IRON ACCESS — ₹1,499/mo',
+                  'APEX PRO — ₹2,999/mo',
+                  'FOUNDER ELITE — ₹5,499/mo',
+                  '1-Day Free Trial Pass',
+                ]}
                 value={selectedPlan}
-                onChange={(e) => setSelectedPlan(e.target.value)}
-                className="mt-1 w-full border-2 border-[#050505] bg-[#FFFFFF] px-3 py-2 text-sm font-semibold text-[#050505] focus:outline-none focus:shadow-[3px_3px_0_#B6FF00]"
-              >
-                <option>IRON ACCESS — ₹1,499/mo</option>
-                <option>APEX PRO — ₹2,999/mo</option>
-                <option>FOUNDER ELITE — ₹5,499/mo</option>
-                <option>1-Day Free Trial Pass</option>
-              </select>
+                onChange={setSelectedPlan}
+              />
             </div>
 
             <div>
@@ -192,17 +194,18 @@ export default function JoinAuthModal() {
               >
                 TRAINING GOAL
               </label>
-              <select
+              <BruteSelectMenu
                 id="join-pop-goal"
+                label="TRAINING GOAL"
+                options={[
+                  'Strength & Conditioning',
+                  'Fat Loss & HIIT',
+                  'Powerlifting & Olympic',
+                  'Personal Training',
+                ]}
                 value={goal}
-                onChange={(e) => setGoal(e.target.value)}
-                className="mt-1 w-full border-2 border-[#050505] bg-[#FFFFFF] px-3 py-2 text-sm font-semibold text-[#050505] focus:outline-none focus:shadow-[3px_3px_0_#B6FF00]"
-              >
-                <option>Strength &amp; Conditioning</option>
-                <option>Fat Loss &amp; HIIT</option>
-                <option>Powerlifting &amp; Olympic</option>
-                <option>Personal Training</option>
-              </select>
+                onChange={setGoal}
+              />
             </div>
           </div>
 

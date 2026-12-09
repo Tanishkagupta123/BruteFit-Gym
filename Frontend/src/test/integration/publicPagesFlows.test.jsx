@@ -66,7 +66,7 @@ describe('Public Pages Flows (Integration)', () => {
     expect(screen.getByRole('button', { name: 'RESERVED' })).toBeInTheDocument()
   })
 
-  it('filters Trainers roster and pauses/resumes expertise marquee', async () => {
+  it('filters Trainers roster and leaves the expertise marquee hover-controlled', async () => {
     const user = userEvent.setup({ delay: null })
     renderPage(<TrainersPage />)
 
@@ -76,9 +76,8 @@ describe('Public Pages Flows (Integration)', () => {
     await user.click(screen.getByRole('button', { name: 'MOBILITY' }))
     expect(screen.getByText('MEERA JOSHI')).toBeInTheDocument()
 
-    const pauseBtn = screen.getByRole('button', { name: /PAUSE MARQUEE/i })
-    await user.click(pauseBtn)
-    expect(screen.getByRole('button', { name: /RESUME MARQUEE/i })).toBeInTheDocument()
+    expect(screen.getByLabelText('Trainer expertise highlights')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /PAUSE MARQUEE|RESUME MARQUEE/i })).not.toBeInTheDocument()
   })
 
   it('switches Membership billing between Annual and Monthly and toggles all FAQs', async () => {

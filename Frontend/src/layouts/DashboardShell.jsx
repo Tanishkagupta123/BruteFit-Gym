@@ -16,7 +16,7 @@ export default function DashboardShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <div className="flex min-h-screen bg-[#E7E7E4] text-[#050505]">
+    <div className="flex min-h-screen bg-[#F3F4F2] text-[#050505] lg:h-screen lg:min-h-0 lg:overflow-hidden">
       <DashboardSidebar
         portalTitle={portalTitle}
         portalBadge={portalBadge}
@@ -24,7 +24,7 @@ export default function DashboardShell({
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col lg:h-screen lg:overflow-hidden">
         <DashboardTopbar
           sectionName={sectionName}
           portalTag={portalTag}
@@ -37,7 +37,7 @@ export default function DashboardShell({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.3, ease: EASE_INDUSTRIAL }}
-            className="flex-1 bg-concrete p-4 sm:p-6"
+            className="min-h-0 flex-1 overflow-y-auto bg-[#F3F4F2] p-4 sm:p-6 lg:p-7"
           >
             <Outlet />
           </motion.main>

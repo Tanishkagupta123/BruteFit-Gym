@@ -6,7 +6,6 @@ import {
   Mail,
   MapPin,
   Phone,
-  QrCode,
 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -14,7 +13,6 @@ import aboutWarehouseImg from '../../assets/images/about-warehouse.webp'
 import logoCrestImg from '../../assets/images/logo-crest.webp'
 import { BRUTEFIT_LOCATION_CONFIG } from '../../data/gymLocationConfig'
 import { useAppContext } from '../../hooks/useAppContext'
-import BruteQrCode from '../common/BruteQrCode'
 
 const CLUB_LINKS = [
   { label: 'Home', to: '/' },
@@ -227,14 +225,14 @@ export default function PublicFooter() {
             </ul>
           </div>
 
-          {/* Column 4: Flagship HQ + Scannable Location QR */}
+          {/* Column 4: Flagship headquarters */}
           <div className="flex min-w-0 flex-col justify-between gap-5 sm:col-span-2 lg:col-span-4">
             <div>
               <h4 className="inline-block border-b-2 border-[#B6FF00] pb-1 font-condensed text-xs font-bold uppercase tracking-[0.22em] text-[#FFFFFF] transition-colors duration-200 hover:text-[#B6FF00]">
-                FLAGSHIP HQ &amp; SCAN LOCATION
+                FLAGSHIP HEADQUARTERS
               </h4>
 
-              <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between lg:flex-col xl:flex-row">
+              <div className="mt-4 flex flex-col gap-4">
                 <div className="space-y-2.5 text-xs leading-relaxed text-[#D6D6D2]">
                   <a
                     href={BRUTEFIT_LOCATION_CONFIG.directionsUrl}
@@ -270,26 +268,6 @@ export default function PublicFooter() {
                   </a>
                 </div>
 
-                {/* Scannable Phone Camera QR Code -> Opens Google Maps Location */}
-                <a
-                  href={BRUTEFIT_LOCATION_CONFIG.directionsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="Scan QR or click to open BRUTE|FIT location in Google Maps"
-                  className="group shrink-0 self-start border-2 border-[#B6FF00] bg-[#121212] p-2 text-center shadow-[4px_4px_0_#B6FF00] transition-all duration-200 hover:-translate-y-1 hover:shadow-[6px_6px_0_#FFFFFF]"
-                >
-                  <div className="bg-[#FFFFFF] p-1">
-                    <BruteQrCode
-                      value={BRUTEFIT_LOCATION_CONFIG.directionsUrl}
-                      size={92}
-                      label="Scan with phone camera to open BRUTE|FIT gym directions in Google Maps"
-                    />
-                  </div>
-                  <div className="mt-1.5 flex items-center justify-center gap-1 font-condensed text-[10px] font-bold uppercase tracking-wider text-[#B6FF00] transition-colors group-hover:text-[#FFFFFF]">
-                    <QrCode className="h-3 w-3" />
-                    <span>SCAN LOCATION</span>
-                  </div>
-                </a>
               </div>
             </div>
 

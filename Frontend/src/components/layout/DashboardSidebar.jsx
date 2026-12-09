@@ -6,8 +6,8 @@ import { useAppContext } from '../../hooks/useAppContext'
 function SidebarBody({ portalTitle, portalBadge, items = [], onNavigate, onClose }) {
   const { logoutAdmin } = useAppContext()
   return (
-    <div className="flex h-full flex-col bg-[#050505] text-[#FFFFFF]">
-      <div className="flex items-start justify-between border-b-4 border-[#292929] px-5 py-5">
+    <div className="flex h-full flex-col bg-[#101210] text-[#FFFFFF]">
+      <div className="flex items-start justify-between border-b border-[#303330] px-5 py-5">
         <div>
           <NavLink
             to="/"
@@ -50,12 +50,12 @@ function SidebarBody({ portalTitle, portalBadge, items = [], onNavigate, onClose
                 if (onNavigate) onNavigate()
               }}
               className={({ isActive }) =>
-                `flex items-center gap-3 border-2 px-3 py-2.5 font-condensed text-sm font-bold uppercase tracking-wider transition-colors ${
+                `flex items-center gap-3 rounded-md border px-3 py-2.5 font-condensed text-sm font-bold uppercase tracking-wider transition-colors ${
                   item.isLogout
-                    ? 'mt-4 border-[#292929] bg-[#050505] text-[#D6D6D2] hover:border-[#B6FF00] hover:text-[#B6FF00]'
+                    ? 'mt-4 border-transparent border-t-[#303330] rounded-none pt-4 text-[#D6D6D2] hover:bg-[#1E211E] hover:text-[#B6FF00]'
                     : isActive
-                      ? 'border-[#B6FF00] bg-[#B6FF00] text-[#050505]'
-                      : 'border-transparent text-[#E7E7E4] hover:border-[#292929] hover:bg-[#292929]'
+                      ? 'border-[#B6FF00] bg-[#B6FF00] text-[#050505] shadow-sm'
+                      : 'border-transparent text-[#D6D6D2] hover:bg-[#1E211E] hover:text-[#FFFFFF]'
                 }`
               }
             >
@@ -78,7 +78,7 @@ export default function DashboardSidebar({
 }) {
   return (
     <>
-      <aside className="hidden w-64 shrink-0 flex-col border-r-4 border-[#050505] bg-[#050505] text-[#FFFFFF] lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-[272px] shrink-0 flex-col border-r border-[#292D29] bg-[#101210] text-[#FFFFFF] lg:flex">
         <SidebarBody portalTitle={portalTitle} portalBadge={portalBadge} items={items} />
       </aside>
 
@@ -99,7 +99,7 @@ export default function DashboardSidebar({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.22 }}
-              className="relative z-10 h-full w-64 border-r-4 border-[#B6FF00] bg-[#050505]"
+              className="relative z-10 h-full w-64 border-r border-[#B6FF00] bg-[#101210]"
             >
               <SidebarBody
                 portalTitle={portalTitle}

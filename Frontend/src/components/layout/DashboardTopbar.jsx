@@ -7,7 +7,7 @@ export default function DashboardTopbar({ sectionName, portalTag, onOpenMenu }) 
   const unreadCount = notifications.filter((n) => !n.read).length
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b-4 border-[#050505] bg-[#FFFFFF] px-4 py-3 text-[#050505] sm:gap-4 sm:px-6 sm:py-3.5">
+    <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-[#D6D9D4] bg-white px-4 py-3 text-[#050505] sm:gap-4 sm:px-6 sm:py-3.5">
       <div className="flex items-center gap-2.5 sm:gap-3">
         {onOpenMenu && (
           <button
@@ -33,7 +33,7 @@ export default function DashboardTopbar({ sectionName, portalTag, onOpenMenu }) 
           type="button"
           onClick={markAllNotificationsRead}
           aria-label="Mark notifications read"
-          className="relative border-2 border-[#050505] bg-[#E7E7E4] p-2 text-[#050505] hover:bg-[#B6FF00]"
+          className="relative rounded-md border border-[#C7CBC4] bg-[#F3F4F2] p-2 text-[#050505] transition-colors hover:border-[#050505] hover:bg-[#B6FF00]"
         >
           <Bell className="h-4 w-4" />
           {unreadCount > 0 && (
