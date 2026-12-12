@@ -387,12 +387,29 @@ dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
   max-height: calc(100dvh - 2rem);
+  z-index: 1000;
 }
 
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
   background: rgba(5, 5, 5, 0.82);
+}
+
+/* Toast stack rendered in the top layer (Popover API) so it stays above
+   native <dialog> modals instead of hiding under their backdrop. */
+.toast-stack-popover {
+  position: fixed;
+  inset: auto;
+  bottom: 6rem;
+  right: 1.25rem;
+  width: min(24rem, calc(100vw - 2.5rem));
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
 }
 
 /* Post-interaction form validation (:user-invalid / :user-valid) */

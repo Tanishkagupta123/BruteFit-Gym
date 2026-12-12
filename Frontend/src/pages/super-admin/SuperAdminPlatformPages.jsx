@@ -6,16 +6,16 @@ import BruteButton from '../../components/common/BruteButton'
 import StatusBadge from '../../components/common/StatusBadge'
 import BruteInput from '../../components/forms/BruteInput'
 import BruteTable from '../../components/tables/BruteTable'
-import {
-  INITIAL_REGISTERED_GYMS,
-  INITIAL_SAAS_PLANS,
-  SAAS_PLATFORM_GROWTH,
-} from '../../data/adminPortalData'
+import { SAAS_PLATFORM_GROWTH } from '../../data/adminPortalData'
 import { useAppContext } from '../../hooks/useAppContext'
 import { formatCurrency } from '../../utils/formatters'
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
+import { useEffect } from 'react'
+import apiClient from '../../services/apiClient'
 
 export function SuperAdminSubscriptionsPage() {
+  const [gyms, setGyms] = useState([])
+  useEffect(() => { apiClient.get('/platform/gyms/').then(({ data }) => setGyms(data.map((g) => ({ ...g, plan: g.plan_name || 'UNASSIGNED', mrr: Number(g.monthly_price || 0) })))).catch(() => {}) }, [])
   const columns = [
     { key: 'id', header: 'CLUB ID', render: (r) => <span className="font-condensed font-bold">{r.id}</span> },
     { key: 'name', header: 'GYM TENANT', render: (r) => <span className="font-bold uppercase">{r.name}</span> },
@@ -40,7 +40,7 @@ export function SuperAdminSubscriptionsPage() {
 
       <BruteTable
         columns={columns}
-        rows={INITIAL_REGISTERED_GYMS}
+        rows={gyms}
         searchPlaceholder="Search club subscriptions..."
         searchKeys={['id', 'name', 'plan']}
         filterOptions={['ACTIVE', 'PENDING', 'TRIAL']}
@@ -52,11 +52,13 @@ export function SuperAdminSubscriptionsPage() {
 
 export function SuperAdminPricingPage() {
   const { pushToast } = useAppContext()
-  const [plans, setPlans] = useState(INITIAL_SAAS_PLANS)
+  const [plans, setPlans] = useState([])
+  const loadPlans = () => apiClient.get('/platform/plans/').then(({ data }) => setPlans(data.map((p) => ({ ...p, price: Number(p.monthly_price), membersCap: p.members_cap }))))
+  useEffect(() => { loadPlans().catch(() => pushToast('COULD NOT LOAD PRICING PLANS', 'dark')) }, [pushToast])
 
   const toggleActive = (id) => {
-    setPlans((prev) => prev.map((p) => (p.id === id ? { ...p, active: !p.active } : p)))
-    pushToast('SAAS PRICING TIER UPDATED')
+    const plan = plans.find((p) => p.id === id)
+    apiClient.patch(`/platform/plans/${id}/`, { active: !plan.active }).then(loadPlans).then(() => pushToast('SAAS PRICING TIER UPDATED')).catch(() => pushToast('PRICING UPDATE FAILED', 'dark'))
   }
 
   return (
@@ -152,6 +154,7 @@ export function SuperAdminSettingsPage() {
   const { pushToast } = useAppContext()
   const [platformName, setPlatformName] = useState('BRUTE|FIT SAAS OS')
   const [commission, setCommission] = useState('2.5')
+  useEffect(() => { apiClient.get('/platform/settings/').then(({ data }) => { setPlatformName(data.brand_name); setCommission(data.platform_fee_percent) }).catch(() => {}) }, [])
 
   return (
     <div className="space-y-6">
@@ -173,7 +176,7 @@ export function SuperAdminSettingsPage() {
         transition={{ duration: 0.45, delay: 0.08, ease: EASE_INDUSTRIAL }}
         onSubmit={(e) => {
           e.preventDefault()
-          pushToast('GLOBAL PLATFORM SETTINGS SAVED')
+          apiClient.patch('/platform/settings/', { brand_name: platformName, platform_fee_percent: commission }).then(() => pushToast('GLOBAL PLATFORM SETTINGS SAVED')).catch(() => pushToast('SETTINGS SAVE FAILED', 'dark'))
         }}
         className="space-y-4 border-4 border-[#050505] bg-[#FFFFFF] p-6 shadow-[6px_6px_0_#050505]"
       >

@@ -25,6 +25,19 @@ export function formatShortDate(dateValue) {
   })
 }
 
+export function formatDuration(seconds) {
+  const totalSeconds = Math.max(0, Math.floor(Number(seconds) || 0))
+  if (totalSeconds === 0) return 'Under 1 sec'
+
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const remainingSeconds = totalSeconds % 60
+
+  if (hours > 0) return `${hours}h ${minutes}m ${remainingSeconds}s`
+  if (totalSeconds >= 60) return `${minutes}m ${remainingSeconds}s`
+  return `${remainingSeconds}s`
+}
+
 export function paginateList(items, page = 1, pageSize = 8) {
   const totalPages = Math.max(1, Math.ceil(items.length / pageSize))
   const safePage = Math.min(Math.max(1, page), totalPages)

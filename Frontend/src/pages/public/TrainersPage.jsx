@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Check, CheckCircle2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import trainerBenImg from '../../assets/images/trainer-ben.webp'
 import trainerChrisImg from '../../assets/images/trainer-chris.webp'
@@ -20,8 +20,9 @@ import {
   TRAINERS_ROSTER,
 } from '../../data/publicPagesData'
 import { useAppContext } from '../../hooks/useAppContext'
-import { sanitizePhoneInput, validateLeadFields } from '../../utils/formValidation'
+import { formatIndianPhone, sanitizeTenDigitPhone, validateLeadFields } from '../../utils/formValidation'
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
+import apiClient from '../../services/apiClient'
 
 const TRAINER_IMAGES = {
   ben: trainerBenImg,
@@ -45,17 +46,45 @@ const CATEGORIES = ['ALL', 'STRENGTH', 'CONDITIONING', 'OLYMPIC', 'MOBILITY']
 
 export default function TrainersPage() {
   const [filter, setFilter] = useState('ALL')
+  const [trainers, setTrainers] = useState(TRAINERS_ROSTER)
   const [bookingCoach, setBookingCoach] = useState(null)
   const [bookedCoachPass, setBookedCoachPass] = useState(null)
   const [selectedSlot, setSelectedSlot] = useState('')
   const [coachForm, setCoachForm] = useState({ name: '', phone: '', email: '' })
   const [coachErrors, setCoachErrors] = useState({})
-  const { submitJoinEnquiry } = useAppContext()
+  const { submitJoinEnquiry, pushToast } = useAppContext()
+
+  useEffect(() => {
+    apiClient.get('/public/trainers/').then(({ data }) => {
+      if (data.length) setTrainers(data.map((trainer) => {
+        const staticCoach = TRAINERS_ROSTER.find(
+          (coach) => coach.name.trim().toUpperCase() === String(trainer.name || '').trim().toUpperCase(),
+        )
+        const fallbackSpec = [
+          trainer.category,
+          trainer.specialty,
+        ].filter(Boolean).join(' • ').toUpperCase()
+        return {
+          ...trainer,
+          ...staticCoach,
+          name: trainer.name,
+          role: trainer.specialty || staticCoach?.role,
+          discipline: trainer.discipline || trainer.specialty || staticCoach?.discipline,
+          category: trainer.category || staticCoach?.category,
+          exp: trainer.experience || staticCoach?.exp,
+          spec: staticCoach?.spec || fallbackSpec || 'CERTIFIED COACH',
+          imageKey: trainer.image_key || staticCoach?.imageKey,
+          nextSlots: trainer.booking_slots?.length ? trainer.booking_slots : (staticCoach?.nextSlots || []),
+          bio: trainer.bio || staticCoach?.bio,
+        }
+      }))
+    }).catch(() => {})
+  }, [])
 
   const filteredTrainers = useMemo(() => {
-    if (filter === 'ALL') return TRAINERS_ROSTER
-    return TRAINERS_ROSTER.filter((t) => t.category === filter)
-  }, [filter])
+    if (filter === 'ALL') return trainers
+    return trainers.filter((t) => t.category === filter)
+  }, [filter, trainers])
 
   const openBookingModal = (coach) => {
     setCoachErrors({})
@@ -64,7 +93,7 @@ export default function TrainersPage() {
     setSelectedSlot(coach.nextSlots[0] || '')
   }
 
-  const handleCoachBookingSubmit = (e) => {
+  const handleCoachBookingSubmit = async (e) => {
     e.preventDefault()
     if (!bookingCoach) return
     const nextErrors = validateLeadFields({
@@ -76,21 +105,25 @@ export default function TrainersPage() {
       setCoachErrors(nextErrors)
       return
     }
-    const saved = submitJoinEnquiry({
-      name: coachForm.name,
-      phone: coachForm.phone,
-      email: coachForm.email,
-      interest: `1-on-1 Coaching with ${bookingCoach.name} (${selectedSlot})`,
-      source: 'Trainers Roster Modal',
-    })
-    setBookedCoachPass({
-      ...saved,
-      coachName: bookingCoach.name,
-      coachRole: bookingCoach.role,
-      slot: selectedSlot,
-    })
-    setCoachForm({ name: '', phone: '', email: '' })
-    setCoachErrors({})
+    try {
+      const saved = await submitJoinEnquiry({
+        name: coachForm.name,
+        phone: formatIndianPhone(coachForm.phone),
+        email: coachForm.email,
+        interest: `1-on-1 Coaching with ${bookingCoach.name} (${selectedSlot})`,
+        source: 'Trainers Roster Modal',
+      })
+      setBookedCoachPass({
+        ...saved,
+        coachName: bookingCoach.name,
+        coachRole: bookingCoach.role,
+        slot: selectedSlot,
+      })
+      setCoachForm({ name: '', phone: '', email: '' })
+      setCoachErrors({})
+    } catch (error) {
+      pushToast(error.message || 'BOOKING COULD NOT BE SENT — PLEASE RETRY', 'dark')
+    }
   }
 
   return (
@@ -339,7 +372,6 @@ export default function TrainersPage() {
           <div className="space-y-4">
             <BookingConfirmationTicket
               badge="1-ON-1 COACHING CONFIRMED"
-              referenceId={bookedCoachPass.id}
               title={`Session Reserved for ${bookedCoachPass.name}`}
               message={`We'll reach out on ${bookedCoachPass.phone} and send session notes to ${bookedCoachPass.email}.`}
               details={[
@@ -379,16 +411,19 @@ export default function TrainersPage() {
               <BruteInput
                 id="coach-book-phone"
                 type="tel"
-                inputMode="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                maxLength={10}
+                prefix="+91"
                 label="Phone Number"
-                hint="10 digits or 91 + 10 digits (12 digits)"
+                hint="Enter 10-digit mobile number"
                 error={coachErrors.phone}
                 value={coachForm.phone}
                 onChange={(e) => {
-                  setCoachForm((prev) => ({ ...prev, phone: sanitizePhoneInput(e.target.value) }))
+                  setCoachForm((prev) => ({ ...prev, phone: sanitizeTenDigitPhone(e.target.value) }))
                   if (coachErrors.phone) setCoachErrors((prev) => ({ ...prev, phone: '' }))
                 }}
-                placeholder="+91 98765 43210"
+                placeholder="9876543210"
               />
               <BruteInput
                 id="coach-book-email"

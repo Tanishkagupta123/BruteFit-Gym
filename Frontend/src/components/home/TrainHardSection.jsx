@@ -19,7 +19,7 @@ import serviceColorCardioImg from '../../assets/images/service-color-cardio.webp
 import serviceColorStrengthImg from '../../assets/images/service-color-strength.webp'
 import { BRUTEFIT_LOCATION_CONFIG } from '../../data/gymLocationConfig'
 import { useAppContext } from '../../hooks/useAppContext'
-import { sanitizePhoneInput, validateLeadFields } from '../../utils/formValidation'
+import { formatIndianPhone, sanitizeTenDigitPhone, validateLeadFields } from '../../utils/formValidation'
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
 import BruteButton from '../common/BruteButton'
 import BruteModal from '../common/BruteModal'
@@ -67,6 +67,7 @@ export default function TrainHardSection() {
   const [ptEmail, setPtEmail] = useState('')
   const [ptPhone, setPtPhone] = useState('')
   const [ptErrors, setPtErrors] = useState({})
+  const [ptSubmitting, setPtSubmitting] = useState(false)
   const { pushToast, openCallModal, submitJoinEnquiry } = useAppContext()
 
   const handleDirections = () => {
@@ -519,7 +520,7 @@ export default function TrainHardSection() {
         }}
       >
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault()
             const nextErrors = validateLeadFields({
               name: ptName,
@@ -530,19 +531,26 @@ export default function TrainHardSection() {
               setPtErrors(nextErrors)
               return
             }
-            submitJoinEnquiry({
-              name: ptName,
-              phone: ptPhone,
-              email: ptEmail,
-              interest: 'Free 1-on-1 PT Session Trial',
-              source: 'Train Hard Modal',
-            })
-            pushToast('FREE SESSION REQUESTED — COACH WILL CONFIRM SHORTLY')
-            setPtName('')
-            setPtEmail('')
-            setPtPhone('')
-            setPtErrors({})
-            setSessionModalOpen(false)
+            setPtSubmitting(true)
+            try {
+              await submitJoinEnquiry({
+                name: ptName,
+                phone: formatIndianPhone(ptPhone),
+                email: ptEmail,
+                interest: 'Free 1-on-1 PT Session Trial',
+                source: 'Train Hard Modal',
+              })
+              pushToast('FREE SESSION REQUESTED — COACH WILL CONFIRM SHORTLY')
+              setPtName('')
+              setPtEmail('')
+              setPtPhone('')
+              setPtErrors({})
+              setSessionModalOpen(false)
+            } catch (error) {
+              pushToast(error.message || 'FREE SESSION BOOKING FAILED — PLEASE RETRY', 'dark')
+            } finally {
+              setPtSubmitting(false)
+            }
           }}
           noValidate
           className="space-y-4"
@@ -575,16 +583,19 @@ export default function TrainHardSection() {
           <BruteInput
             id="free-pt-phone"
             type="tel"
-            inputMode="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            maxLength={10}
+            prefix="+91"
             label="Phone Number"
-            hint="Enter 10 digits or +91 followed by 10 digits"
+            hint="Enter 10-digit mobile number"
             error={ptErrors.phone}
             value={ptPhone}
             onChange={(e) => {
-              setPtPhone(sanitizePhoneInput(e.target.value))
+              setPtPhone(sanitizeTenDigitPhone(e.target.value))
               if (ptErrors.phone) setPtErrors((prev) => ({ ...prev, phone: '' }))
             }}
-            placeholder="+91 98765 43210"
+            placeholder="9876543210"
           />
           <div className="flex justify-end gap-3 border-t-2 border-[#050505] pt-4">
             <BruteButton
@@ -596,9 +607,9 @@ export default function TrainHardSection() {
             >
               CANCEL
             </BruteButton>
-            <BruteButton type="submit" variant="lime" angled>
+            <BruteButton type="submit" variant="lime" angled disabled={ptSubmitting}>
               <CheckCircle2 className="h-4 w-4" />
-              <span>CONFIRM FREE SESSION</span>
+              <span>{ptSubmitting ? 'SENDING…' : 'CONFIRM FREE SESSION'}</span>
             </BruteButton>
           </div>
         </form>

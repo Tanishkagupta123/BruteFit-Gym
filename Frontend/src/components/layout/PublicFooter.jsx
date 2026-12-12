@@ -7,12 +7,13 @@ import {
   MapPin,
   Phone,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import aboutWarehouseImg from '../../assets/images/about-warehouse.webp'
 import logoCrestImg from '../../assets/images/logo-crest.webp'
 import { BRUTEFIT_LOCATION_CONFIG } from '../../data/gymLocationConfig'
 import { useAppContext } from '../../hooks/useAppContext'
+import apiClient from '../../services/apiClient'
 
 const CLUB_LINKS = [
   { label: 'Home', to: '/' },
@@ -84,14 +85,34 @@ const SOCIAL_LINKS = [
 ]
 
 export default function PublicFooter() {
-  const { pushToast, openJoinModal, openCallModal } = useAppContext()
+  const { pushToast, openJoinModal, openCallModal, submitJoinEnquiry } = useAppContext()
   const [newsletterEmail, setNewsletterEmail] = useState('')
+  const [club, setClub] = useState(null)
 
-  const handleSubscribe = (e) => {
+  useEffect(() => {
+    apiClient.get('/public/club-settings/')
+      .then(({ data }) => setClub(data))
+      .catch(() => {})
+  }, [])
+
+  const clubAddress = club?.address || BRUTEFIT_LOCATION_CONFIG.gymAddress
+
+  const handleSubscribe = async (e) => {
     e.preventDefault()
     if (!newsletterEmail.trim()) return
-    pushToast('SUBSCRIBED — TRAINING DROPS & CLUB UPDATES SENT')
-    setNewsletterEmail('')
+    try {
+      await submitJoinEnquiry({
+        name: 'Newsletter Subscriber',
+        phone: 'N/A',
+        email: newsletterEmail.trim(),
+        interest: 'Training Drops & Club Updates',
+        source: 'Footer Newsletter',
+      })
+      pushToast('SUBSCRIBED — TRAINING DROPS & CLUB UPDATES SENT')
+      setNewsletterEmail('')
+    } catch (error) {
+      pushToast(error.message || 'SUBSCRIPTION FAILED — PLEASE RETRY', 'dark')
+    }
   }
 
   const scrollToTop = () => {
@@ -241,7 +262,14 @@ export default function PublicFooter() {
                     className="group flex items-start gap-2 font-semibold transition-all duration-200 hover:translate-x-1 hover:text-[#B6FF00]"
                   >
                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#B6FF00] transition-transform duration-200 group-hover:scale-110" />
-                    <span>{BRUTEFIT_LOCATION_CONFIG.gymAddress}</span>
+                    <span>
+                      {clubAddress}
+                      {club?.gstin ? (
+                        <span className="mt-1 block text-[10px] font-bold uppercase tracking-wider text-[#D6D6D2]/60">
+                          GSTIN: {club.gstin}
+                        </span>
+                      ) : null}
+                    </span>
                   </a>
 
                   <p className="flex items-start gap-2 transition-colors duration-200 hover:text-[#FFFFFF]">

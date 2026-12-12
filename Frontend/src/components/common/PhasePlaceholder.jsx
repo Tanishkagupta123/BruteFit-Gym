@@ -24,9 +24,6 @@ export default function PhasePlaceholder({ moduleName, pageTitle, phaseLabel, ro
           <BruteButton to="/" variant="lime" angled>
             BACK TO HOME
           </BruteButton>
-          <BruteButton to="/customer" variant="outlineDark">
-            CUSTOMER PORTAL
-          </BruteButton>
           <BruteButton to="/gym-admin" variant="outlineDark">
             GYM ADMIN
           </BruteButton>

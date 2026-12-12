@@ -1,32 +1,31 @@
 import { motion } from 'framer-motion'
 import { CheckCircle2, PlusSquare, XCircle } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import BruteButton from '../../components/common/BruteButton'
 import StatusBadge from '../../components/common/StatusBadge'
 import BruteInput from '../../components/forms/BruteInput'
 import BruteSelect from '../../components/forms/BruteSelect'
 import BruteTable from '../../components/tables/BruteTable'
-import { INITIAL_REGISTERED_GYMS } from '../../data/adminPortalData'
 import { useAppContext } from '../../hooks/useAppContext'
 import { formatCurrency } from '../../utils/formatters'
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
+import apiClient from '../../services/apiClient'
 
 export function SuperAdminGymsPage() {
   const { pushToast } = useAppContext()
-  const [gyms, setGyms] = useState(INITIAL_REGISTERED_GYMS)
+  const [gyms, setGyms] = useState([])
+  const loadGyms = () => apiClient.get('/platform/gyms/').then(({ data }) => setGyms(data.map((g) => ({ ...g, owner: g.owner_name, plan: g.plan_name || 'UNASSIGNED', members: g.member_count, mrr: Number(g.monthly_price || 0) }))))
+  useEffect(() => { loadGyms().catch(() => pushToast('COULD NOT LOAD GYMS', 'dark')) }, [pushToast])
 
   const toggleGymStatus = (id) => {
-    setGyms((prev) =>
-      prev.map((g) =>
-        g.id === id ? { ...g, status: g.status === 'ACTIVE' ? 'EXPIRED' : 'ACTIVE' } : g,
-      ),
-    )
-    pushToast(`TENANT STATUS UPDATED — ${id}`)
+    const gym = gyms.find((g) => g.id === id)
+    const status = gym?.status === 'ACTIVE' ? 'EXPIRED' : 'ACTIVE'
+    apiClient.patch(`/platform/gyms/${id}/`, { status }).then(loadGyms).then(() => pushToast('TENANT STATUS UPDATED')).catch(() => pushToast('TENANT UPDATE FAILED', 'dark'))
   }
 
   const columns = [
-    { key: 'id', header: 'ID', render: (r) => <span className="font-condensed font-bold">{r.id}</span> },
+    { key: 'id', header: 'ID', render: (r) => <span className="font-condensed font-bold">GYM-{r.id}</span> },
     {
       key: 'name',
       header: 'CLUB / FRANCHISE',
@@ -93,6 +92,8 @@ export function SuperAdminGymsPage() {
 }
 
 export function SuperAdminRegistrationsPage() {
+  const [registrations, setRegistrations] = useState([])
+  useEffect(() => { apiClient.get('/platform/gyms/').then(({ data }) => setRegistrations(data.map((g) => ({ ...g, owner: g.owner_name, plan: g.plan_name || 'UNASSIGNED' })))).catch(() => {}) }, [])
   const columns = [
     { key: 'id', header: 'REG ID', render: (r) => <span className="font-condensed font-bold">{r.id}</span> },
     { key: 'name', header: 'CLUB NAME', render: (r) => <span className="font-bold uppercase">{r.name}</span> },
@@ -118,7 +119,7 @@ export function SuperAdminRegistrationsPage() {
 
       <BruteTable
         columns={columns}
-        rows={INITIAL_REGISTERED_GYMS}
+        rows={registrations}
         searchPlaceholder="Search gym applications..."
         searchKeys={['id', 'name', 'owner', 'city']}
         filterOptions={['ACTIVE', 'PENDING', 'TRIAL']}
@@ -130,11 +131,11 @@ export function SuperAdminRegistrationsPage() {
 
 export function SuperAdminApprovalsPage() {
   const { pushToast } = useAppContext()
-  const [queue, setQueue] = useState(INITIAL_REGISTERED_GYMS)
+  const [queue, setQueue] = useState([])
+  useEffect(() => { apiClient.get('/platform/gyms/').then(({ data }) => setQueue(data.filter((g) => g.status === 'PENDING').map((g) => ({ ...g, owner: g.owner_name, plan: g.plan_name || 'UNASSIGNED' })))).catch(() => pushToast('COULD NOT LOAD APPROVAL QUEUE', 'dark')) }, [pushToast])
 
   const handleDecision = (id, status) => {
-    setQueue((prev) => prev.map((g) => (g.id === id ? { ...g, status } : g)))
-    pushToast(`CLUB ${id} MARKED ${status}`)
+    apiClient.patch(`/platform/gyms/${id}/`, { status }).then(() => { setQueue((prev) => prev.filter((g) => g.id !== id)); pushToast(`CLUB MARKED ${status}`) }).catch(() => pushToast('COULD NOT UPDATE GYM', 'dark'))
   }
 
   return (
@@ -203,12 +204,17 @@ export function SuperAdminAddGymPage() {
   const [name, setName] = useState('')
   const [city, setCity] = useState('')
   const [owner, setOwner] = useState('')
-  const [plan, setPlan] = useState('PRO NETWORK')
+  const [plan, setPlan] = useState('')
+  const [plans, setPlans] = useState([])
+  useEffect(() => { apiClient.get('/platform/plans/').then(({ data }) => { setPlans(data); const preferred = data.find((item) => item.name === 'PRO NETWORK') || data[0]; if (preferred) setPlan(String(preferred.id)) }).catch(() => {}) }, [])
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    pushToast(`NEW TENANT GYM CREATED — ${name.trim().toUpperCase()}`)
-    navigate('/super-admin/gyms')
+    try {
+      await apiClient.post('/platform/gyms/', { name: name.trim(), city: city.trim(), owner_name: owner.trim(), plan: plan || null, status: 'PENDING' })
+      pushToast('NEW GYM APPLICATION SAVED')
+      navigate('/super-admin/gyms')
+    } catch (error) { pushToast(error.response?.data?.detail || 'GYM COULD NOT BE SAVED', 'dark') }
   }
 
   return (
@@ -263,7 +269,7 @@ export function SuperAdminAddGymPage() {
           label="SaaS Plan"
           value={plan}
           onChange={(e) => setPlan(e.target.value)}
-          options={['STARTER CLUB', 'PRO NETWORK', 'ENTERPRISE OS']}
+          options={plans.map((item) => ({ value: String(item.id), label: item.name }))}
         />
         <BruteButton type="submit" variant="lime" size="lg" angled>
           <PlusSquare className="h-4 w-4 stroke-[2.5]" />

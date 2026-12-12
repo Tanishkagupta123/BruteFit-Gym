@@ -24,6 +24,7 @@ export default function BruteInput({
   hint,
   error,
   errorText,
+  prefix,
   type = 'text',
   className = '',
   inputClassName = '',
@@ -50,7 +51,12 @@ export default function BruteInput({
           {hint}
         </span>
       )}
-      <div className="relative">
+      <div className="relative flex items-stretch">
+        {prefix && (
+          <span className="inline-flex shrink-0 select-none items-center border-2 border-r-0 border-[#050505] bg-[#E7E7E4] px-3 font-condensed text-sm font-bold text-[#050505]">
+            {prefix}
+          </span>
+        )}
         <input
           id={id}
           type={resolvedType}

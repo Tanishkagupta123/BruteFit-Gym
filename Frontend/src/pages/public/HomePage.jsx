@@ -8,15 +8,10 @@ import {
   Users,
   Weight,
 } from 'lucide-react'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import colorBarbellPullImg from '../../assets/images/color-barbell-pull.webp'
-import colorBattleRopesImg from '../../assets/images/color-battle-ropes.webp'
-import colorKettlebellPressImg from '../../assets/images/color-kettlebell-press.webp'
-import colorSquatRackImg from '../../assets/images/color-squat-rack.webp'
 import colorTurfRacksImg from '../../assets/images/color-turf-racks.webp'
 import heroDeadliftImg from '../../assets/images/gritty-deadlift.webp'
-import serviceColorMobilityImg from '../../assets/images/service-color-mobility.webp'
 import trainerBenImg from '../../assets/images/trainer-ben.webp'
 import trainerChrisImg from '../../assets/images/trainer-chris.webp'
 import trainerZoeImg from '../../assets/images/trainer-zoe.webp'
@@ -34,8 +29,10 @@ import {
   HOME_TESTIMONIALS,
   WHY_CHOOSE_CARDS,
 } from '../../data/publicHomeData'
+import { GALLERY_DEFAULTS_MARKER, HOME_MOSAIC_DEFAULTS } from '../../data/siteGalleryAssets'
 import { useAppContext } from '../../hooks/useAppContext'
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
+import apiClient from '../../services/apiClient'
 
 const WHY_ICONS = {
   Dumbbell,
@@ -50,15 +47,43 @@ const ELITE_CREW = [
   { id: 'chris', name: 'KABIR', role: 'OLYMPIC LIFTING', image: trainerChrisImg },
 ]
 
+const HOME_MOSAIC_LAYOUT = [
+  { span: 'col-span-2 h-44 sm:h-auto sm:col-span-5 sm:row-span-2', pos: 'object-[50%_20%]' },
+  { span: 'col-span-1 h-32 sm:h-auto sm:col-span-4', pos: 'object-[50%_20%]' },
+  { span: 'col-span-1 h-32 sm:h-auto sm:col-span-3', pos: 'object-[35%_25%]' },
+  { span: 'col-span-1 h-32 sm:h-auto sm:col-span-3', pos: 'object-center' },
+  { span: 'col-span-1 h-32 sm:h-auto sm:col-span-4', pos: 'object-[50%_18%]' },
+]
+
 export default function HomePage() {
   const { openJoinModal } = useAppContext()
+  const [siteCopy, setSiteCopy] = useState({})
+  const [galleryPhotos, setGalleryPhotos] = useState(HOME_MOSAIC_DEFAULTS)
   const heroRef = useRef(null)
+  useEffect(() => {
+    Promise.all([apiClient.get('/public/content/'), apiClient.get('/public/gallery/')]).then(([content, gallery]) => {
+      const page = content.data.find((item) => item.key === 'homepage')?.content
+      if (page) setSiteCopy(page)
+      const managed = content.data.some((item) => item.key === GALLERY_DEFAULTS_MARKER)
+      if (gallery.data.length || managed) {
+        setGalleryPhotos(gallery.data.filter((photo) => photo.tag !== 'HERO').map((photo) => ({
+          ...photo,
+          src: photo.image_url,
+          tag: photo.tag || 'FACILITY',
+        })))
+      }
+    }).catch(() => {})
+  }, [])
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   })
   const heroImgY = useTransform(scrollYProgress, [0, 1], ['0%', '14%'])
   const heroImgScale = useTransform(scrollYProgress, [0, 1], [1, 1.08])
+  const headline = (siteCopy.headline || 'BUILT BY DISCIPLINE.').split(' ')
+  const headlineTop = headline.slice(0, 2).join(' ')
+  const headlineBottom = headline.slice(2).join(' ')
+  const homeMosaicPhotos = galleryPhotos.slice(0, 5)
 
   return (
     <div className="flex min-w-0 w-full flex-1 flex-col overflow-x-clip bg-[#050505] text-[#FFFFFF]">
@@ -96,7 +121,7 @@ export default function HomePage() {
                 transition={{ duration: 0.7, delay: 0.08, ease: EASE_INDUSTRIAL }}
                 className="block"
               >
-                BUILT BY
+                {headlineTop}
               </motion.span>
               <motion.span
                 initial={{ opacity: 0, y: 36 }}
@@ -104,7 +129,7 @@ export default function HomePage() {
                 transition={{ duration: 0.75, delay: 0.22, ease: EASE_INDUSTRIAL }}
                 className="block"
               >
-                DISCIPLINE.
+                {headlineBottom}
               </motion.span>
             </h1>
 
@@ -114,7 +139,7 @@ export default function HomePage() {
               transition={{ duration: 0.6, delay: 0.28, ease: EASE_INDUSTRIAL }}
               className="mt-4 text-base font-medium text-[#E7E7E4] sm:mt-6 sm:text-lg"
             >
-              No excuses. Just raw progress and elite coaching.
+              {siteCopy.subcopy || 'No excuses. Just raw progress and elite coaching.'}
             </motion.p>
 
             <motion.div
@@ -152,7 +177,6 @@ export default function HomePage() {
           borderClassName="relative z-10 border-y-4 border-[#050505]"
         />
 
-        {/* Live Continuous Kinetic Marquee Ribbon */}
         <BruteKineticTicker />
       </section>
 
@@ -362,51 +386,15 @@ export default function HomePage() {
                 </Link>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:h-[280px] sm:grid-cols-12 sm:grid-rows-2">
-                {[
-                  {
-                    src: colorKettlebellPressImg,
-                    alt: 'Strength athlete locking out heavy kettlebell overhead press in gym',
-                    tag: 'KETTLEBELL POWER',
-                    span: 'col-span-2 h-44 sm:h-auto sm:col-span-5 sm:row-span-2',
-                    pos: 'object-[50%_20%]',
-                  },
-                  {
-                    src: colorSquatRackImg,
-                    alt: 'Athlete performing heavy barbell back squat inside steel power cage',
-                    tag: 'POWER RACKS',
-                    span: 'col-span-1 h-32 sm:h-auto sm:col-span-4',
-                    pos: 'object-[50%_20%]',
-                  },
-                  {
-                    src: colorBattleRopesImg,
-                    alt: 'Athlete executing high-output battle ropes conditioning intervals',
-                    tag: 'METCON ENGINE',
-                    span: 'col-span-1 h-32 sm:h-auto sm:col-span-3',
-                    pos: 'object-[35%_25%]',
-                  },
-                  {
-                    src: colorBarbellPullImg,
-                    alt: 'Athlete gripping heavy competition barbell plates for deadlift',
-                    tag: 'OLYMPIC LIFTING',
-                    span: 'col-span-1 h-32 sm:h-auto sm:col-span-3',
-                    pos: 'object-center',
-                  },
-                  {
-                    src: serviceColorMobilityImg,
-                    alt: 'Indian instructor leading group core mobility and stretching session',
-                    tag: 'MOBILITY LAB',
-                    span: 'col-span-1 h-32 sm:h-auto sm:col-span-4',
-                    pos: 'object-[50%_18%]',
-                  },
-                ].map((photo, idx) => (
+                {homeMosaicPhotos.map((photo, idx) => (
                   <motion.div
-                    key={photo.tag}
+                    key={photo.id || photo.title}
                     initial={{ opacity: 0, scale: 0.9 }}
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true, amount: 0.15 }}
                     transition={{ duration: 0.45, delay: idx * 0.07, ease: EASE_INDUSTRIAL }}
                     whileHover={{ x: -3, y: -3 }}
-                    className={photo.span}
+                    className={HOME_MOSAIC_LAYOUT[idx]?.span || 'col-span-1 h-32 sm:h-auto sm:col-span-3'}
                   >
                     <Link
                       to="/gallery"
@@ -416,8 +404,8 @@ export default function HomePage() {
                       <BruteColorBox className="h-full w-full">
                         <img
                           src={photo.src}
-                          alt={photo.alt}
-                          className={`brute-color-img h-full w-full object-cover ${photo.pos} group-hover:scale-110`}
+                          alt={photo.title}
+                          className={`brute-color-img h-full w-full object-cover ${HOME_MOSAIC_LAYOUT[idx]?.pos || 'object-center'} group-hover:scale-110`}
                         />
                       </BruteColorBox>
                       <div
@@ -433,6 +421,11 @@ export default function HomePage() {
                     </Link>
                   </motion.div>
                 ))}
+                {homeMosaicPhotos.length === 0 && (
+                  <div className="col-span-2 flex min-h-40 items-center justify-center border-[3px] border-[#050505] bg-[#E7E7E4] font-condensed text-sm font-bold uppercase sm:col-span-12">
+                    NEW PHOTOS COMING SOON
+                  </div>
+                )}
               </div>
             </div>
 

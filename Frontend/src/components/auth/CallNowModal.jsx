@@ -2,7 +2,7 @@ import { ArrowRight, Check, Clock, Copy, Phone } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { BRUTEFIT_LOCATION_CONFIG } from '../../data/gymLocationConfig'
 import { useAppContext } from '../../hooks/useAppContext'
-import { sanitizePhoneInput, validateLeadFields } from '../../utils/formValidation'
+import { formatIndianPhone, sanitizeTenDigitPhone, validateLeadFields } from '../../utils/formValidation'
 import BruteButton from '../common/BruteButton'
 import BruteModal from '../common/BruteModal'
 import { SuccessReplyCard } from '../common/StateViews'
@@ -11,11 +11,12 @@ import { FieldError } from '../forms/BruteInput'
 export default function CallNowModal() {
   const nameId = useId()
   const phoneId = useId()
-  const { callModalOpen, closeCallModal, submitJoinEnquiry } = useAppContext()
+  const { callModalOpen, closeCallModal, submitJoinEnquiry, pushToast } = useAppContext()
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [errors, setErrors] = useState({})
   const [callbackDone, setCallbackDone] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [copied, setCopied] = useState(false)
   const copyTimerRef = useRef(null)
 
@@ -44,7 +45,7 @@ export default function CallNowModal() {
     copyTimerRef.current = setTimeout(() => setCopied(false), 2400)
   }
 
-  const handleCallbackSubmit = (e) => {
+  const handleCallbackSubmit = async (e) => {
     e.preventDefault()
     const nextErrors = validateLeadFields(
       { name, phone, email: '' },
@@ -54,16 +55,23 @@ export default function CallNowModal() {
       setErrors(nextErrors)
       return
     }
-    submitJoinEnquiry({
-      name,
-      phone,
-      interest: 'Instant Phone Callback Request',
-      source: 'Call Now Popup',
-    })
-    setCallbackDone(true)
-    setName('')
-    setPhone('')
-    setErrors({})
+    setSubmitting(true)
+    try {
+      await submitJoinEnquiry({
+        name,
+        phone: formatIndianPhone(phone),
+        interest: 'Instant Phone Callback Request',
+        source: 'Call Now Popup',
+      })
+      setCallbackDone(true)
+      setName('')
+      setPhone('')
+      setErrors({})
+    } catch (error) {
+      pushToast(error.message || 'CALLBACK REQUEST FAILED — PLEASE RETRY', 'dark')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -190,30 +198,38 @@ export default function CallNowModal() {
                 >
                   PHONE NUMBER *
                 </label>
-                <input
-                  id={phoneId}
-                  type="tel"
-                  inputMode="tel"
-                  value={phone}
-                  onChange={(e) => {
-                    setPhone(sanitizePhoneInput(e.target.value))
-                    if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }))
-                  }}
-                  placeholder="+91 98114 55290"
-                  className={`w-full border-2 bg-[#FFFFFF] px-3 py-2 text-sm font-medium text-[#050505] transition-colors focus:outline-none focus:ring-2 focus:ring-[#B6FF00] ${
-                    errors.phone ? 'border-[#dc2626] ring-1 ring-[#dc2626]/25' : 'border-[#050505]'
-                  }`}
-                />
+                <div className="flex items-stretch">
+                  <span className="inline-flex shrink-0 select-none items-center border-2 border-r-0 border-[#050505] bg-[#E7E7E4] px-3 font-condensed text-sm font-bold text-[#050505]">
+                    +91
+                  </span>
+                  <input
+                    id={phoneId}
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    maxLength={10}
+                    value={phone}
+                    onChange={(e) => {
+                      setPhone(sanitizeTenDigitPhone(e.target.value))
+                      if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }))
+                    }}
+                    placeholder="9811455290"
+                    className={`w-full border-2 bg-[#FFFFFF] px-3 py-2 text-sm font-medium text-[#050505] transition-colors focus:outline-none focus:ring-2 focus:ring-[#B6FF00] ${
+                      errors.phone ? 'border-[#dc2626] ring-1 ring-[#dc2626]/25' : 'border-[#050505]'
+                    }`}
+                  />
+                </div>
                 <FieldError message={errors.phone} />
               </div>
             </div>
 
             <button
               type="submit"
-              className="group flex w-full items-center justify-center gap-2 border-2 border-[#050505] bg-[#050505] py-3 font-condensed text-sm font-bold uppercase tracking-wider text-[#B6FF00] transition-colors hover:bg-[#B6FF00] hover:text-[#050505]"
+              disabled={submitting}
+              className="group flex w-full items-center justify-center gap-2 border-2 border-[#050505] bg-[#050505] py-3 font-condensed text-sm font-bold uppercase tracking-wider text-[#B6FF00] transition-colors hover:bg-[#B6FF00] hover:text-[#050505] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Phone className="h-4 w-4 stroke-[2.5]" />
-              <span>REQUEST 10-MIN CALLBACK</span>
+              <span>{submitting ? 'SENDING…' : 'REQUEST 10-MIN CALLBACK'}</span>
               <ArrowRight className="h-4 w-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           </form>

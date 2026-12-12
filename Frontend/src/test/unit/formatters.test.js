@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatCurrency, formatShortDate, paginateList } from '../../utils/formatters'
+import { formatCurrency, formatDuration, formatShortDate, paginateList } from '../../utils/formatters'
 
 describe('formatters utilities (Unit)', () => {
   describe('formatCurrency', () => {
@@ -23,6 +23,19 @@ describe('formatters utilities (Unit)', () => {
     it('formats valid ISO date string in readable en-IN short format', () => {
       const out = formatShortDate('2026-03-15')
       expect(out).toMatch(/15\s+Mar\s+2026/)
+    })
+  })
+
+  describe('formatDuration', () => {
+    it('switches to hour and minute units after an hour', () => {
+      expect(formatDuration(4092)).toBe('1h 8m 12s')
+      expect(formatDuration(3600)).toBe('1h 0m 0s')
+    })
+
+    it('keeps shorter durations readable', () => {
+      expect(formatDuration(68)).toBe('1m 8s')
+      expect(formatDuration(12)).toBe('12s')
+      expect(formatDuration(0)).toBe('Under 1 sec')
     })
   })
 

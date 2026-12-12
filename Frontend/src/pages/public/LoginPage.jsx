@@ -17,6 +17,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [remember, setRemember] = useState(true)
   const [authError, setAuthError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const redirectTo = location.state?.from || '/gym-admin'
 
@@ -24,13 +25,15 @@ export default function LoginPage() {
     return <Navigate to={redirectTo} replace />
   }
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault()
     if (!identifier.trim() || !password) {
       setAuthError('Please enter both admin email/phone and password.')
       return
     }
-    const res = loginAdmin({ identifier, password })
+    setIsSubmitting(true)
+    const res = await loginAdmin({ identifier, password })
+    setIsSubmitting(false)
     if (!res.ok) {
       setAuthError(res.error)
       return
@@ -148,7 +151,7 @@ export default function LoginPage() {
             type="submit"
             className="brute-angle-both mt-2 flex w-full items-center justify-center gap-2 bg-[#050505] py-3.5 font-display text-xl uppercase tracking-wider text-[#B6FF00] transition-colors hover:bg-[#B6FF00] hover:text-[#050505]"
           >
-            <span>UNLOCK ADMIN CONSOLE</span>
+            <span>{isSubmitting ? 'VERIFYING ACCESS…' : 'UNLOCK ADMIN CONSOLE'}</span>
             <ArrowRight className="h-5 w-5 stroke-[2.5]" />
           </button>
         </form>

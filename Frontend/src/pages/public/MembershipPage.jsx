@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Check, CheckCircle2, ChevronDown } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import membershipHeroImg from '../../assets/images/membership-hero.webp'
 import BruteButton from '../../components/common/BruteButton'
 import BruteModal from '../../components/common/BruteModal'
@@ -14,8 +14,9 @@ import {
 } from '../../data/publicPagesData'
 import { useAppContext } from '../../hooks/useAppContext'
 import { formatCurrency } from '../../utils/formatters'
-import { sanitizePhoneInput, validateLeadFields } from '../../utils/formValidation'
+import { formatIndianPhone, sanitizeTenDigitPhone, validateLeadFields } from '../../utils/formValidation'
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
+import apiClient from '../../services/apiClient'
 
 export default function MembershipPage() {
   const [billing, setBilling] = useState('annual')
@@ -24,7 +25,24 @@ export default function MembershipPage() {
   const [planForm, setPlanForm] = useState({ name: '', phone: '', email: '' })
   const [planErrors, setPlanErrors] = useState({})
   const [openFaqs, setOpenFaqs] = useState([0])
-  const { submitJoinEnquiry } = useAppContext()
+  const [tiers, setTiers] = useState(MEMBERSHIP_TIERS)
+  const { submitJoinEnquiry, pushToast } = useAppContext()
+
+  useEffect(() => {
+    apiClient.get('/public/plans/').then(({ data }) => {
+      if (data.length) setTiers(data.map((plan) => ({
+        id: plan.id,
+        name: plan.name,
+        badge: plan.badge,
+        monthly: Number(plan.monthly_price),
+        annual: Number(plan.yearly_price || Number(plan.monthly_price) * 12),
+        duration: 'MONTHLY / ANNUAL',
+        description: plan.description,
+        features: plan.features || [],
+        featured: plan.featured,
+      })))
+    }).catch(() => {})
+  }, [])
 
   const toggleFaq = (idx) => {
     setOpenFaqs((prev) =>
@@ -32,7 +50,7 @@ export default function MembershipPage() {
     )
   }
 
-  const handlePlanSubmit = (e) => {
+  const handlePlanSubmit = async (e) => {
     e.preventDefault()
     if (!selectedPlan) return
     const nextErrors = validateLeadFields({
@@ -44,20 +62,24 @@ export default function MembershipPage() {
       setPlanErrors(nextErrors)
       return
     }
-    const saved = submitJoinEnquiry({
-      name: planForm.name,
-      phone: planForm.phone,
-      email: planForm.email,
-      interest: `${selectedPlan.name} (${formatCurrency(selectedPlan.price)} / ${billing === 'annual' ? 'YEAR' : 'MONTH'})`,
-      source: 'Membership Plan Modal',
-    })
-    setReservedPass({
-      ...saved,
-      planName: selectedPlan.name,
-      priceLabel: `${formatCurrency(selectedPlan.price)} / ${billing === 'annual' ? 'YEAR' : 'MONTH'}`,
-    })
-    setPlanForm({ name: '', phone: '', email: '' })
-    setPlanErrors({})
+    try {
+      const saved = await submitJoinEnquiry({
+        name: planForm.name,
+        phone: formatIndianPhone(planForm.phone),
+        email: planForm.email,
+        interest: `${selectedPlan.name} (${formatCurrency(selectedPlan.price)} / ${billing === 'annual' ? 'YEAR' : 'MONTH'})`,
+        source: 'Membership Plan Modal',
+      })
+      setReservedPass({
+        ...saved,
+        planName: selectedPlan.name,
+        priceLabel: `${formatCurrency(selectedPlan.price)} / ${billing === 'annual' ? 'YEAR' : 'MONTH'}`,
+      })
+      setPlanForm({ name: '', phone: '', email: '' })
+      setPlanErrors({})
+    } catch (error) {
+      pushToast(error.message || 'PLAN REQUEST COULD NOT BE SENT — PLEASE RETRY', 'dark')
+    }
   }
 
   return (
@@ -158,7 +180,7 @@ export default function MembershipPage() {
       <section className="border-b-4 border-[#050505] bg-concrete py-12 text-[#050505] lg:py-16">
         <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {MEMBERSHIP_TIERS.map((tier, idx) => {
+            {tiers.map((tier, idx) => {
               const isAnnual = billing === 'annual'
               const price = isAnnual ? tier.annual : tier.monthly
               const fullYearTotal = tier.monthly * 12
@@ -444,7 +466,6 @@ export default function MembershipPage() {
           <div className="space-y-4">
             <BookingConfirmationTicket
               badge="MEMBERSHIP PASS RESERVED"
-              referenceId={reservedPass.id}
               title={`Welcome to BRUTE|FIT, ${reservedPass.name}`}
               message={`Our club desk will call ${reservedPass.phone} shortly and email your onboarding pass to ${reservedPass.email}.`}
               details={[
@@ -501,16 +522,19 @@ export default function MembershipPage() {
               <BruteInput
                 id="plan-member-phone"
                 type="tel"
-                inputMode="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                maxLength={10}
+                prefix="+91"
                 label="Phone Number"
-                hint="10 digits or 91 + 10 digits (12 digits)"
+                hint="Enter 10-digit mobile number"
                 error={planErrors.phone}
                 value={planForm.phone}
                 onChange={(e) => {
-                  setPlanForm((prev) => ({ ...prev, phone: sanitizePhoneInput(e.target.value) }))
+                  setPlanForm((prev) => ({ ...prev, phone: sanitizeTenDigitPhone(e.target.value) }))
                   if (planErrors.phone) setPlanErrors((prev) => ({ ...prev, phone: '' }))
                 }}
-                placeholder="+91 98765 43210"
+                placeholder="9876543210"
               />
               <BruteInput
                 id="plan-member-email"

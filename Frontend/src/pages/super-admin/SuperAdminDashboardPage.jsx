@@ -3,18 +3,23 @@ import { ArrowRight, Building2, CheckSquare, PlusSquare, TrendingUp, Users } fro
 import BruteBarChart from '../../components/charts/BruteBarChart'
 import BruteButton from '../../components/common/BruteButton'
 import StatusBadge from '../../components/common/StatusBadge'
-import { INITIAL_REGISTERED_GYMS, SAAS_PLATFORM_GROWTH } from '../../data/adminPortalData'
 import { formatCurrency } from '../../utils/formatters'
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
-
-const SAAS_KPIS = [
-  { label: 'ACTIVE TENANT GYMS', value: '42', note: '+6 THIS QUARTER', accent: 'lime', Icon: Building2 },
-  { label: 'PLATFORM SAAS MRR', value: formatCurrency(449850), note: '+18.4% MOM', accent: 'black', Icon: TrendingUp },
-  { label: 'TOTAL END MEMBERS', value: '18,420', note: 'ACROSS ALL CLUBS', accent: 'white', Icon: Users },
-  { label: 'PENDING APPROVALS', value: '3', note: 'KYC REVIEW READY', accent: 'white', Icon: CheckSquare },
-]
+import { useEffect, useState } from 'react'
+import apiClient from '../../services/apiClient'
 
 export default function SuperAdminDashboardPage() {
+  const [stats, setStats] = useState(null)
+  const [gyms, setGyms] = useState([])
+  useEffect(() => {
+    Promise.all([apiClient.get('/platform/dashboard/'), apiClient.get('/platform/gyms/')]).then(([s, g]) => { setStats(s.data); setGyms(g.data.slice(0, 5)) }).catch(() => {})
+  }, [])
+  const kpis = [
+    { label: 'ACTIVE TENANT GYMS', value: stats?.active_gyms ?? '—', note: 'CURRENTLY ACTIVE', accent: 'lime', Icon: Building2 },
+    { label: 'PLATFORM SAAS MRR', value: stats ? formatCurrency(stats.monthly_recurring_revenue) : '—', note: 'ACTIVE TENANT PLANS', accent: 'black', Icon: TrendingUp },
+    { label: 'TOTAL END MEMBERS', value: stats?.total_members ?? '—', note: 'ACROSS REGISTERED CLUBS', accent: 'white', Icon: Users },
+    { label: 'PENDING APPROVALS', value: stats?.pending_gyms ?? '—', note: 'APPLICATIONS TO REVIEW', accent: 'white', Icon: CheckSquare },
+  ]
   return (
     <div className="space-y-6">
       <motion.div
@@ -44,7 +49,7 @@ export default function SuperAdminDashboardPage() {
       </motion.div>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {SAAS_KPIS.map((card, idx) => {
+        {kpis.map((card, idx) => {
           const IconComp = card.Icon
           const surface =
             card.accent === 'lime'
@@ -88,7 +93,7 @@ export default function SuperAdminDashboardPage() {
           <BruteBarChart
             title="PLATFORM SAAS MRR GROWTH (₹ IN 10K)"
             subtitle="SUBSCRIBED CLUBS • H2 2026"
-            data={SAAS_PLATFORM_GROWTH}
+            data={[]}
           />
         </div>
 
@@ -101,15 +106,15 @@ export default function SuperAdminDashboardPage() {
             </BruteButton>
           </div>
           <div className="space-y-2.5">
-            {INITIAL_REGISTERED_GYMS.map((gym) => (
+            {gyms.map((gym) => (
               <div
-                key={gym.id}
+                  key={gym.id}
                 className="flex items-center justify-between border-2 border-[#050505] bg-[#E7E7E4] p-3 transition-all duration-150 hover:translate-x-1 hover:bg-[#B6FF00]/25"
               >
                 <div>
                   <div className="font-condensed text-sm font-bold uppercase">{gym.name}</div>
                   <div className="text-xs font-semibold text-[#292929]">
-                    {gym.city} • {gym.members} Members
+                    {gym.city} • {gym.member_count} Members
                   </div>
                 </div>
                 <StatusBadge status={gym.status} />

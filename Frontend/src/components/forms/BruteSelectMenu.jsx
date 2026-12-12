@@ -31,10 +31,11 @@ export default function BruteSelectMenu({ id, label, options = [], value, onChan
   }, [open])
 
   useEffect(() => {
-    if (open && focusIndex !== null) {
+    if (!open || focusIndex === null) return undefined
+    const rafId = window.requestAnimationFrame(() => {
       optionRefs.current[focusIndex]?.focus()
-      setFocusIndex(null)
-    }
+    })
+    return () => window.cancelAnimationFrame(rafId)
   }, [open, focusIndex])
 
   const chooseOption = (option) => {

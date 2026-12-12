@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, Check, CheckCircle2, Clock, Flame } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import colorBarbellPullImg from '../../assets/images/color-barbell-pull.webp'
 import colorBattleRopesImg from '../../assets/images/color-battle-ropes.webp'
@@ -18,8 +18,9 @@ import WeeklyTimetableBlock from '../../components/common/WeeklyTimetableBlock'
 import BruteInput from '../../components/forms/BruteInput'
 import { SERVICES_CATALOG, WEEKLY_TIMETABLE } from '../../data/publicPagesData'
 import { useAppContext } from '../../hooks/useAppContext'
-import { sanitizePhoneInput, validateLeadFields } from '../../utils/formValidation'
+import { formatIndianPhone, sanitizeTenDigitPhone, validateLeadFields } from '../../utils/formValidation'
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
+import apiClient from '../../services/apiClient'
 
 const IMAGE_MAP = {
   squat: colorSquatRackImg,
@@ -51,7 +52,17 @@ export default function ServicesPage() {
   const [reservedIds, setReservedIds] = useState([])
   const [bookingForm, setBookingForm] = useState({ name: '', phone: '', email: '', note: '' })
   const [bookingErrors, setBookingErrors] = useState({})
-  const { submitJoinEnquiry } = useAppContext()
+  const [services, setServices] = useState(SERVICES_CATALOG)
+  const { submitJoinEnquiry, pushToast } = useAppContext()
+
+  useEffect(() => {
+    apiClient.get('/public/services/').then(({ data }) => {
+      if (data.length) setServices(data.map((service) => ({
+        ...service, title: service.name, summary: service.description, imageKey: service.image_key,
+        scheduleNote: service.schedule_note, intensity: service.intensity,
+      })))
+    }).catch(() => {})
+  }, [])
 
   const handleOpenBooking = (row) => {
     setBookingErrors({})
@@ -59,7 +70,7 @@ export default function ServicesPage() {
     setBookingSession(row)
   }
 
-  const handleReserveSubmit = (e) => {
+  const handleReserveSubmit = async (e) => {
     e.preventDefault()
     if (!bookingSession) return
     const nextErrors = validateLeadFields({
@@ -71,30 +82,34 @@ export default function ServicesPage() {
       setBookingErrors(nextErrors)
       return
     }
-    const saved = submitJoinEnquiry({
-      name: bookingForm.name,
-      phone: bookingForm.phone,
-      email: bookingForm.email,
-      interest: `${bookingSession.program} (${bookingSession.day} ${bookingSession.time} • Coach ${bookingSession.coach})${bookingForm.note ? ` — ${bookingForm.note}` : ''}`,
-      source: 'Services Class Reservation',
-    })
-    setReservedIds((prev) => (prev.includes(bookingSession.id) ? prev : [...prev, bookingSession.id]))
-    setReservedPass({
-      ...saved,
-      program: bookingSession.program,
-      day: bookingSession.day,
-      time: bookingSession.time,
-      coach: bookingSession.coach,
-      zone: bookingSession.zone,
-    })
-    setBookingForm({ name: '', phone: '', email: '', note: '' })
-    setBookingErrors({})
+    try {
+      const saved = await submitJoinEnquiry({
+        name: bookingForm.name,
+        phone: formatIndianPhone(bookingForm.phone),
+        email: bookingForm.email,
+        interest: `${bookingSession.program} (${bookingSession.day} ${bookingSession.time} • Coach ${bookingSession.coach})${bookingForm.note ? ` — ${bookingForm.note}` : ''}`,
+        source: 'Services Class Reservation',
+      })
+      setReservedIds((prev) => (prev.includes(bookingSession.id) ? prev : [...prev, bookingSession.id]))
+      setReservedPass({
+        ...saved,
+        program: bookingSession.program,
+        day: bookingSession.day,
+        time: bookingSession.time,
+        coach: bookingSession.coach,
+        zone: bookingSession.zone,
+      })
+      setBookingForm({ name: '', phone: '', email: '', note: '' })
+      setBookingErrors({})
+    } catch (error) {
+      pushToast(error.message || 'RESERVATION COULD NOT BE SENT — PLEASE RETRY', 'dark')
+    }
   }
 
   const filteredServices = useMemo(() => {
-    if (selectedCategory === 'ALL') return SERVICES_CATALOG
-    return SERVICES_CATALOG.filter((s) => s.category === selectedCategory)
-  }, [selectedCategory])
+    if (selectedCategory === 'ALL') return services
+    return services.filter((s) => s.category === selectedCategory)
+  }, [selectedCategory, services])
 
   const filteredTimetable = useMemo(() => {
     if (selectedDay === 'ALL') return WEEKLY_TIMETABLE
@@ -441,7 +456,6 @@ export default function ServicesPage() {
           <div className="space-y-4">
             <BookingConfirmationTicket
               badge="SESSION SPOT CONFIRMED"
-              referenceId={reservedPass.id}
               title={`Spot Booked for ${reservedPass.name}`}
               message={`Pass details sent to ${reservedPass.email}. Please arrive 10 minutes before your session begins.`}
               details={[
@@ -488,16 +502,19 @@ export default function ServicesPage() {
                 <BruteInput
                   id="reserve-phone"
                   type="tel"
-                  inputMode="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  maxLength={10}
+                  prefix="+91"
                   label="Phone Number"
-                  hint="10 digits or 91 + 10 digits (12 digits)"
+                  hint="Enter 10-digit mobile number"
                   error={bookingErrors.phone}
                   value={bookingForm.phone}
                   onChange={(e) => {
-                    setBookingForm((prev) => ({ ...prev, phone: sanitizePhoneInput(e.target.value) }))
+                    setBookingForm((prev) => ({ ...prev, phone: sanitizeTenDigitPhone(e.target.value) }))
                     if (bookingErrors.phone) setBookingErrors((prev) => ({ ...prev, phone: '' }))
                   }}
-                  placeholder="+91 98114 55290"
+                  placeholder="9811455290"
                 />
                 <BruteInput
                   id="reserve-email"

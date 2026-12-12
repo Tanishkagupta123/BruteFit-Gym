@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import colorBarbellPullImg from '../../assets/images/color-barbell-pull.webp'
 import colorBattleRopesImg from '../../assets/images/color-battle-ropes.webp'
 import colorIndianDumbbellsImg from '../../assets/images/color-indian-dumbbells.webp'
@@ -12,8 +12,10 @@ import serviceColorStrengthImg from '../../assets/images/service-color-strength.
 import BruteButton from '../../components/common/BruteButton'
 import BruteModal from '../../components/common/BruteModal'
 import { BruteColorBox, BruteHeroFrame, BruteKineticTicker } from '../../components/common/MotionPrimitives'
+import { GALLERY_DEFAULTS_MARKER } from '../../data/siteGalleryAssets'
 import { GALLERY_PHOTOS } from '../../data/publicPagesData'
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
+import apiClient from '../../services/apiClient'
 
 const PHOTO_MAP = {
   deadlift: colorBarbellPullImg,
@@ -40,11 +42,29 @@ const CATEGORIES = ['ALL', 'STRENGTH', 'CONDITIONING', 'FACILITY', 'COACHING']
 export default function GalleryPage() {
   const [category, setCategory] = useState('ALL')
   const [lightboxIdx, setLightboxIdx] = useState(-1)
+  const [photos, setPhotos] = useState(GALLERY_PHOTOS)
+  const [heroPhoto, setHeroPhoto] = useState({
+    src: galleryHeroWallballImg,
+    title: 'Athlete launching wall ball inside BRUTE FIT warehouse',
+  })
+
+  useEffect(() => {
+    Promise.all([apiClient.get('/public/gallery/'), apiClient.get('/public/content/')]).then(([gallery, content]) => {
+      const managed = content.data.some((item) => item.key === GALLERY_DEFAULTS_MARKER)
+      const galleryHero = gallery.data.find((photo) => photo.tag === 'HERO')
+      if (galleryHero) setHeroPhoto({ src: galleryHero.image_url, title: galleryHero.title })
+      else if (managed) setHeroPhoto(null)
+      if (gallery.data.length || managed) setPhotos(gallery.data.filter((photo) => photo.tag !== 'HERO').map((photo) => ({
+        ...photo, src: photo.image_url, category: photo.tag || 'FACILITY', zone: 'BRUTE|FIT FACILITY',
+        imageKey: null, span: 'lg:col-span-4', caption: '',
+      })))
+    }).catch(() => {})
+  }, [])
 
   const filteredPhotos = useMemo(() => {
-    if (category === 'ALL') return GALLERY_PHOTOS
-    return GALLERY_PHOTOS.filter((p) => p.category === category)
-  }, [category])
+    if (category === 'ALL') return photos
+    return photos.filter((p) => p.category === category)
+  }, [category, photos])
 
   const activePhoto = lightboxIdx >= 0 ? filteredPhotos[lightboxIdx] : null
 
@@ -77,14 +97,20 @@ export default function GalleryPage() {
             </p>
           </motion.div>
 
-          <BruteHeroFrame
-            src={galleryHeroWallballImg}
-            alt="Athlete launching wall ball inside BRUTE FIT warehouse"
-            badgeLeft="THE CAGE // ARCHIVE"
-            badgeRight="RAW MONOCHROME"
-            heightClass="h-[340px]"
-            offset={20}
-          />
+          {heroPhoto ? (
+            <BruteHeroFrame
+              src={heroPhoto.src}
+              alt={heroPhoto.title}
+              badgeLeft="THE CAGE // ARCHIVE"
+              badgeRight="RAW MONOCHROME"
+              heightClass="h-[340px]"
+              offset={20}
+            />
+          ) : (
+            <div className="flex h-[340px] items-center justify-center border-4 border-[#B6FF00] bg-[#141414] font-condensed text-sm font-bold uppercase tracking-widest text-[#B6FF00] lg:col-span-6">
+              GALLERY HERO PHOTO HIDDEN
+            </div>
+          )}
         </div>
 
         {/* Category Filter Strip */}
@@ -145,7 +171,7 @@ export default function GalleryPage() {
                 >
                   <BruteColorBox className="h-full w-full">
                     <img
-                      src={PHOTO_MAP[item.imageKey]}
+                      src={item.src || PHOTO_MAP[item.imageKey]}
                       alt={item.title}
                       className={`brute-color-img h-full w-full object-cover ${PHOTO_POS_MAP[item.imageKey] || 'object-center'} group-hover:scale-110`}
                     />
@@ -176,6 +202,12 @@ export default function GalleryPage() {
               ))}
             </AnimatePresence>
           </motion.div>
+          {filteredPhotos.length === 0 && (
+            <div className="mt-5 border-4 border-[#050505] bg-[#FFFFFF] p-8 text-center shadow-[5px_5px_0_#050505]">
+              <h2 className="font-display text-2xl uppercase">GALLERY EMPTY</h2>
+              <p className="mt-1 text-sm text-[#525252]">New club photos will appear here.</p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -190,7 +222,7 @@ export default function GalleryPage() {
           <div className="space-y-4">
             <div className="aspect-video w-full overflow-hidden border-4 border-[#050505] bg-[#050505]">
               <img
-                src={PHOTO_MAP[activePhoto.imageKey]}
+                src={activePhoto.src || PHOTO_MAP[activePhoto.imageKey]}
                 alt={activePhoto.title}
                 className="h-full w-full object-contain contrast-105"
               />

@@ -1,75 +1,140 @@
-import { useCallback, useMemo, useState } from 'react'
-import {
-  INITIAL_CHECKIN_LOGS,
-  INITIAL_CUSTOMER_MEMBERSHIP,
-  INITIAL_CUSTOMER_PAYMENTS,
-  INITIAL_MEMBER_PROFILE,
-} from '../data/customerPortalData'
-import { INITIAL_GYM_ENQUIRIES } from '../data/adminPortalData'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import BruteConfirmModal from '../components/common/BruteConfirmModal'
 import { AppContext } from './appContextInstance'
+import apiClient from '../services/apiClient'
+import { getClientHints, getSavedVisitorId } from '../utils/visitorHints'
 
 const ADMIN_AUTH_STORAGE_KEY = 'brutefit_admin_auth'
+const READ_ENQUIRY_NOTIFICATIONS_KEY = 'brutefit_read_enquiry_notifications_v1'
+
+function saveReadEnquiryNotificationIds(ids) {
+  try {
+    window.localStorage.setItem(READ_ENQUIRY_NOTIFICATIONS_KEY, JSON.stringify(ids))
+  } catch {
+    // Keep the in-memory read state if browser storage is unavailable.
+  }
+}
 
 export function AppProvider({ children }) {
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(() => {
     try {
-      return typeof window !== 'undefined' && window.sessionStorage.getItem(ADMIN_AUTH_STORAGE_KEY) === '1'
+      return typeof window !== 'undefined' && Boolean(window.localStorage.getItem('brutefit_access_token'))
     } catch {
       return false
     }
   })
 
   const [activeUser, setActiveUser] = useState({
-    name: 'Vikram Rathore',
-    email: 'admin@brutefit.in',
+    name: '',
+    email: '',
     role: 'GYM_ADMIN',
-    gymName: INITIAL_MEMBER_PROFILE.clubName,
+    gymName: 'BRUTE|FIT',
   })
 
-  const [memberProfile, setMemberProfile] = useState(INITIAL_MEMBER_PROFILE)
-  const [customerMembership, setCustomerMembership] = useState(INITIAL_CUSTOMER_MEMBERSHIP)
-  const [customerPayments, setCustomerPayments] = useState(INITIAL_CUSTOMER_PAYMENTS)
-  const [checkInLogs, setCheckInLogs] = useState(INITIAL_CHECKIN_LOGS)
-
-  const [notifications, setNotifications] = useState([
-    {
-      id: 'notif-1',
-      category: 'BILLING',
-      title: 'Membership Renewal Reminder',
-      message: 'Your BEAST PRO pass renews in 28 days. Enable auto-pay or apply promo BRUTE20.',
-      time: '12m ago',
-      read: false,
-    },
-    {
-      id: 'notif-2',
-      category: 'CLUB',
-      title: '1-on-1 Form Review Confirmed',
-      message: 'Coach Arjun scheduled your Heavy Lower Body + Bar Velocity check-in for tomorrow 07:00 AM.',
-      time: '2h ago',
-      read: false,
-    },
-    {
-      id: 'notif-3',
-      category: 'BILLING',
-      title: 'Receipt Ready — REC-BF-9084',
-      message: 'GST Tax Invoice for BEAST PRO (₹3,999) is ready to download in My Receipts.',
-      time: '3d ago',
-      read: true,
-    },
-    {
-      id: 'notif-4',
-      category: 'SYSTEM',
-      title: '24/7 Keycard QR Synced',
-      message: 'Your digital turnstile QR badge BF-IND-2041 is active at Connaught Place HQ.',
-      time: '1w ago',
-      read: true,
-    },
-  ])
+  const [notifications, setNotifications] = useState([])
+  const [readEnquiryNotificationIds, setReadEnquiryNotificationIds] = useState(() => {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem(READ_ENQUIRY_NOTIFICATIONS_KEY) || '[]')
+      return Array.isArray(stored) ? stored : []
+    } catch {
+      return []
+    }
+  })
 
   const [toasts, setToasts] = useState([])
   const [joinModalMode, setJoinModalMode] = useState(null)
   const [callModalOpen, setCallModalOpen] = useState(false)
-  const [gymEnquiries, setGymEnquiries] = useState(INITIAL_GYM_ENQUIRIES)
+  const [gymEnquiries, setGymEnquiries] = useState([])
+
+  // Promise-based custom confirm (replaces window.confirm browser alerts).
+  const [confirmRequest, setConfirmRequest] = useState(null)
+  const confirmResolverRef = useRef(null)
+  const requestConfirm = useCallback(({ title = 'Are you sure?', message = '', confirmLabel = 'DELETE' } = {}) => {
+    return new Promise((resolve) => {
+      confirmResolverRef.current = resolve
+      setConfirmRequest({ title, message, confirmLabel })
+    })
+  }, [])
+  const settleConfirm = useCallback((confirmed) => {
+    confirmResolverRef.current?.(confirmed)
+    confirmResolverRef.current = null
+    setConfirmRequest(null)
+  }, [])
+
+  useEffect(() => {
+    if (!isAdminAuthenticated) return undefined
+    let active = true
+    apiClient.get('/admin/profile/')
+      .then(({ data }) => {
+        if (!active) return
+        setActiveUser((prev) => ({ ...prev, name: data.name || prev.name, email: data.email || prev.email }))
+      })
+      .catch(() => console.warn('Could not load admin profile (backend unreachable?)'))
+    return () => {
+      active = false
+    }
+  }, [isAdminAuthenticated])
+
+  useEffect(() => {
+    if (!isAdminAuthenticated) return undefined
+    let active = true
+    let failureLogged = false
+
+    const loadAdminEnquiries = () => {
+      apiClient.get('/admin/enquiries/')
+        .then(({ data }) => {
+          if (!active) return
+          failureLogged = false
+          const mapped = data.map((item) => ({
+            ...item,
+            id: `ENQ-${item.id}`,
+            date: new Date(item.created_at).toLocaleString(),
+          }))
+          setGymEnquiries(mapped)
+
+          const pendingNotifs = mapped
+            .filter((item) => item.status === 'PENDING')
+            .map((item) => {
+              const id = `enq-notif-${item.id}`
+              return {
+                id,
+                category: 'ENQUIRY',
+                title: `New Enquiry — ${item.name}`,
+                message: `${item.interest} • ${item.phone} (${item.source})`,
+                time: item.date,
+                read: readEnquiryNotificationIds.includes(id),
+                link: '/gym-admin/enquiries',
+              }
+            })
+
+          setNotifications((prev) => {
+            const readState = new Map(prev.map((n) => [n.id, n.read]))
+            const mergedPending = pendingNotifs.map((n) => ({
+              ...n,
+              read: readState.get(n.id) ?? n.read,
+            }))
+            const others = prev.filter((n) => !String(n.id).startsWith('enq-notif-'))
+            return [...mergedPending, ...others]
+          })
+        })
+        .catch(() => {
+          // Polling runs every 30s; log a backend outage once, not on every retry.
+          if (active && !failureLogged) {
+            failureLogged = true
+            console.warn('Could not load admin enquiries (backend unreachable?) — will keep retrying')
+          }
+        })
+    }
+
+    loadAdminEnquiries()
+    const timer = window.setInterval(loadAdminEnquiries, 30000)
+    window.addEventListener('focus', loadAdminEnquiries)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+      window.removeEventListener('focus', loadAdminEnquiries)
+    }
+  }, [isAdminAuthenticated, readEnquiryNotificationIds])
 
   const openJoinModal = useCallback((mode = 'join') => {
     setJoinModalMode(mode)
@@ -88,72 +153,102 @@ export function AppProvider({ children }) {
   }, [])
 
   const submitJoinEnquiry = useCallback(
-    ({ name, phone, email, interest, source = 'Join Now Popup' }) => {
-      const nextId = `ENQ-${405 + gymEnquiries.length}`
+    async ({ name, phone, email, interest, source = 'Join Now Popup', notes = '' }) => {
+      const visitorId = getSavedVisitorId()
+      const hints = await getClientHints()
+      let data
+      try {
+        const response = await apiClient.post('/public/enquiries/', {
+          name: String(name || '').trim(),
+          phone: String(phone || '').trim(),
+          email: String(email || '').trim(),
+          interest,
+          source,
+          notes: String(notes || '').trim(),
+          ...(visitorId ? { visitor_id: visitorId } : {}),
+          ...hints,
+        })
+        data = response.data
+      } catch (error) {
+        const detail = error.response?.data
+        let message = 'Could not submit your enquiry. Please check your connection and try again.'
+        if (typeof detail === 'string') message = detail
+        else if (detail && typeof detail === 'object') {
+          const first = Object.values(detail)[0]
+          message = Array.isArray(first) ? first[0] : first || message
+        }
+        const wrapped = new Error(message)
+        wrapped.response = error.response
+        throw wrapped
+      }
+
       const record = {
-        id: nextId,
-        name: name.trim(),
-        phone: phone.trim(),
-        email: email?.trim() || '',
-        interest,
-        source,
-        date: 'Just now',
-        status: 'PENDING',
+        ...data,
+        id: `ENQ-${data.id}`,
+        date: new Date(data.created_at).toLocaleString(),
       }
       setGymEnquiries((prev) => [record, ...prev])
       setNotifications((prev) => [
         {
-          id: `notif-${Date.now()}`,
-          category: 'CLUB',
+          id: `enq-notif-ENQ-${data.id}`,
+          category: 'ENQUIRY',
           title: `New Lead — ${record.name}`,
-          message: `${record.interest} • ${record.phone} (via ${record.source}) sent to Gym Admin.`,
+          message: `${record.interest} • ${record.phone} (via ${record.source})`,
           time: 'Just now',
           read: false,
+          link: '/gym-admin/enquiries',
         },
         ...prev,
       ])
       return record
     },
-    [gymEnquiries.length],
+    [],
   )
 
   const approveGymEnquiry = useCallback((id) => {
     setGymEnquiries((prev) => prev.map((e) => (e.id === id ? { ...e, status: 'APPROVED' } : e)))
+    const numericId = String(id).replace(/^ENQ-/, '')
+    if (/^\d+$/.test(numericId)) {
+      apiClient.patch(`/admin/enquiries/${numericId}/`, { status: 'APPROVED' }).catch(() => {})
+    }
   }, [])
 
-  const loginAdmin = useCallback(({ identifier, password }) => {
-    const cleanId = String(identifier || '').trim().toLowerCase()
-    const cleanDigits = cleanId.replace(/\D/g, '')
-    const validIds = ['admin@brutefit.in', 'vikram@brutefit.in', 'brutefit-admin']
-    const isPhoneMatch = cleanDigits === '9811455290' || cleanDigits === '919811455290'
-    const isIdValid = validIds.includes(cleanId) || isPhoneMatch
-    const isPassValid = String(password || '') === 'Brute@2026'
+  const convertGymEnquiry = useCallback(async (id, payload = {}) => {
+    const numericId = String(id).replace(/^ENQ-/, '')
+    const { data } = await apiClient.post(`/admin/enquiries/${numericId}/convert/`, payload)
+    setGymEnquiries((prev) => prev.map((item) => (
+      item.id === id
+        ? { ...item, ...data.enquiry, id: `ENQ-${data.enquiry.id}`, date: new Date(data.enquiry.created_at).toLocaleString() }
+        : item
+    )))
+    return data
+  }, [])
 
-    if (!isIdValid || !isPassValid) {
-      return {
-        ok: false,
-        error: 'Invalid admin credentials. Check email/phone and passcode.',
-      }
-    }
+  const deleteGymEnquiry = useCallback(async (id) => {
+    const numericId = String(id).replace(/^ENQ-/, '')
+    await apiClient.delete(`/admin/enquiries/${numericId}/`)
+    setGymEnquiries((prev) => prev.filter((item) => item.id !== id))
+  }, [])
 
+  const loginAdmin = useCallback(async ({ identifier, password }) => {
     try {
+      const { data } = await apiClient.post('/auth/login/', { identifier, password })
+      window.localStorage.setItem('brutefit_access_token', data.access)
+      window.localStorage.setItem('brutefit_refresh_token', data.refresh)
       window.sessionStorage.setItem(ADMIN_AUTH_STORAGE_KEY, '1')
-    } catch {
-      // Ignore storage failures in restricted contexts
+      setActiveUser((prev) => ({ ...prev, name: data.user.name, email: data.user.email || data.user.username, role: 'GYM_ADMIN' }))
+      setIsAdminAuthenticated(true)
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: error.response?.data?.detail || 'Could not sign in. Check credentials and backend connection.' }
     }
-    setIsAdminAuthenticated(true)
-    setActiveUser((prev) => ({
-      ...prev,
-      name: 'Vikram Rathore',
-      email: validIds.includes(cleanId) ? cleanId : 'admin@brutefit.in',
-      role: 'GYM_ADMIN',
-    }))
-    return { ok: true }
   }, [])
 
   const logoutAdmin = useCallback(() => {
     try {
       window.sessionStorage.removeItem(ADMIN_AUTH_STORAGE_KEY)
+      window.localStorage.removeItem('brutefit_access_token')
+      window.localStorage.removeItem('brutefit_refresh_token')
     } catch {
       // Ignore storage failures
     }
@@ -173,131 +268,54 @@ export function AppProvider({ children }) {
   }, [])
 
   const markAllNotificationsRead = useCallback(() => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
-  }, [])
+    const readIds = new Set(readEnquiryNotificationIds)
+    notifications.filter((notification) => notification.category === 'ENQUIRY').forEach((notification) => readIds.add(notification.id))
+    const nextIds = [...readIds]
+    setReadEnquiryNotificationIds(nextIds)
+    saveReadEnquiryNotificationIds(nextIds)
+    setNotifications((prev) => prev.map((notification) => ({ ...notification, read: true })))
+  }, [notifications, readEnquiryNotificationIds])
 
-  const toggleNotificationRead = useCallback((id) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: !n.read } : n)),
-    )
-  }, [])
+  const markEnquiryNotificationsRead = useCallback(() => {
+    if (!notifications.some((notification) => notification.category === 'ENQUIRY' && !notification.read)) return
+    const readIds = new Set(readEnquiryNotificationIds)
+    notifications.filter((notification) => notification.category === 'ENQUIRY').forEach((notification) => readIds.add(notification.id))
+    const nextIds = [...readIds]
+    setReadEnquiryNotificationIds(nextIds)
+    saveReadEnquiryNotificationIds(nextIds)
+    setNotifications((prev) => prev.map((notification) => notification.category === 'ENQUIRY' ? { ...notification, read: true } : notification))
+  }, [notifications, readEnquiryNotificationIds])
+
+  const toggleNotificationRead = useCallback(
+    (id) => {
+      const current = notifications.find((n) => n.id === id)
+      if (!current) return
+      const nextRead = !current.read
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: nextRead } : n)))
+      if (current.category === 'ENQUIRY') {
+        const nextIds = new Set(readEnquiryNotificationIds)
+        if (nextRead) nextIds.add(id)
+        else nextIds.delete(id)
+        const savedIds = [...nextIds]
+        setReadEnquiryNotificationIds(savedIds)
+        saveReadEnquiryNotificationIds(savedIds)
+      }
+    },
+    [notifications, readEnquiryNotificationIds],
+  )
 
   const deleteNotification = useCallback((id) => {
     setNotifications((prev) => prev.filter((n) => n.id !== id))
   }, [])
 
-  const updateMemberProfile = useCallback(
-    (updates) => {
-      setMemberProfile((prev) => ({ ...prev, ...updates }))
-      setActiveUser((prev) => ({
-        ...prev,
-        name: updates.fullName || prev.name,
-        email: updates.email || prev.email,
-      }))
-      pushToast('MEMBER PROFILE UPDATED')
-    },
-    [pushToast],
-  )
-
-  const toggleAutoRenew = useCallback(() => {
-    setCustomerMembership((prev) => {
-      const next = !prev.autoRenew
-      pushToast(next ? 'AUTO-RENEWAL ENABLED' : 'AUTO-RENEWAL PAUSED')
-      return { ...prev, autoRenew: next }
-    })
-  }, [pushToast])
-
-  const recordMemberCheckIn = useCallback(
-    (zone = 'CALIBRATED BARBELL FLOOR') => {
-      const now = new Date()
-      const stamp = now.toISOString().slice(0, 10)
-      const timeStr = now.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-      setCheckInLogs((prev) => [
-        {
-          id: `CHK-${prev.length + 12}`,
-          date: stamp,
-          time: timeStr,
-          zone,
-          duration: 'ACTIVE NOW',
-          status: 'PRESENT',
-        },
-        ...prev,
-      ])
-      pushToast(`FLOOR CHECK-IN LOGGED — ${zone}`)
-    },
-    [pushToast],
-  )
-
-  const renewCustomerMembership = useCallback(
-    ({ planName, planId, billingCycle, extraDays, amount, subtotal, gstAmount, method }) => {
-      const paymentIdx = 109 + customerPayments.length
-      const receiptNo = `REC-BF-${9085 + customerPayments.length}`
-      const todayIso = new Date().toISOString().slice(0, 10)
-      const txRef = `RZP_BF${Date.now().toString().slice(-8)}`
-
-      setCustomerMembership((prev) => ({
-        ...prev,
-        planId,
-        planName,
-        billingCycle,
-        status: 'ACTIVE',
-        monthlyPrice: amount,
-        daysRemaining: prev.daysRemaining + extraDays,
-      }))
-
-      setCustomerPayments((prev) => [
-        {
-          id: `PAY-2026-${paymentIdx}`,
-          receiptNo,
-          date: todayIso,
-          planName: `${planName} (${billingCycle.toUpperCase()})`,
-          method,
-          subtotal,
-          gstAmount,
-          amount,
-          status: 'PAID',
-          transactionRef: txRef,
-        },
-        ...prev,
-      ])
-
-      setNotifications((prev) => [
-        {
-          id: `notif-${Date.now()}`,
-          category: 'BILLING',
-          title: `Membership Renewed — ${planName}`,
-          message: `Paid ₹${Number(amount).toLocaleString('en-IN')} via ${method}. Receipt ${receiptNo} issued.`,
-          time: 'Just now',
-          read: false,
-        },
-        ...prev,
-      ])
-
-      pushToast(`PAYMENT SUCCESS — ${planName} ACTIVE (+${extraDays} DAYS)`)
-      return receiptNo
-    },
-    [customerPayments.length, pushToast],
-  )
-
   const value = useMemo(
     () => ({
       activeUser,
       setActiveUser,
-      memberProfile,
-      updateMemberProfile,
-      customerMembership,
-      setCustomerMembership,
-      toggleAutoRenew,
-      customerPayments,
-      checkInLogs,
-      recordMemberCheckIn,
-      renewCustomerMembership,
       notifications,
       setNotifications,
       markAllNotificationsRead,
+      markEnquiryNotificationsRead,
       toggleNotificationRead,
       deleteNotification,
       toasts,
@@ -311,24 +329,21 @@ export function AppProvider({ children }) {
       openCallModal,
       closeCallModal,
       gymEnquiries,
+      pendingEnquiryCount: notifications.filter((notification) => notification.category === 'ENQUIRY' && !notification.read).length,
       submitJoinEnquiry,
       approveGymEnquiry,
+      convertGymEnquiry,
+      deleteGymEnquiry,
       isAdminAuthenticated,
       loginAdmin,
       logoutAdmin,
+      requestConfirm,
     }),
     [
       activeUser,
-      memberProfile,
-      updateMemberProfile,
-      customerMembership,
-      toggleAutoRenew,
-      customerPayments,
-      checkInLogs,
-      recordMemberCheckIn,
-      renewCustomerMembership,
       notifications,
       markAllNotificationsRead,
+      markEnquiryNotificationsRead,
       toggleNotificationRead,
       deleteNotification,
       toasts,
@@ -343,11 +358,26 @@ export function AppProvider({ children }) {
       gymEnquiries,
       submitJoinEnquiry,
       approveGymEnquiry,
+      convertGymEnquiry,
+      deleteGymEnquiry,
       isAdminAuthenticated,
       loginAdmin,
       logoutAdmin,
+      requestConfirm,
     ],
   )
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>
+  return (
+    <AppContext.Provider value={value}>
+      {children}
+      <BruteConfirmModal
+        isOpen={Boolean(confirmRequest)}
+        title={confirmRequest?.title}
+        message={confirmRequest?.message}
+        confirmLabel={confirmRequest?.confirmLabel}
+        onClose={() => settleConfirm(false)}
+        onConfirm={() => settleConfirm(true)}
+      />
+    </AppContext.Provider>
+  )
 }

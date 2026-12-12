@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
+import { createPortal } from 'react-dom'
 
 export default function BruteModal({ isOpen, title, subtitle, onClose, children }) {
   const titleId = useId()
@@ -21,7 +22,9 @@ export default function BruteModal({ isOpen, title, subtitle, onClose, children 
     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
   }
 
-  return (
+  // Portal to <body> so the dialog escapes transformed/scroll containers
+  // (e.g. the animated dashboard <main>) and always renders in the top layer.
+  return createPortal(
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
@@ -58,6 +61,7 @@ export default function BruteModal({ isOpen, title, subtitle, onClose, children 
         </button>
       </div>
       <div className="p-4 sm:p-6">{children}</div>
-    </dialog>
+    </dialog>,
+    document.body,
   )
 }

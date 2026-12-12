@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  formatIndianPhone,
   isValidPhoneNumber,
   sanitizePhoneInput,
+  sanitizeTenDigitPhone,
   validateEmailField,
   validateLeadFields,
   validateNameField,
@@ -16,6 +18,14 @@ describe('formValidation utilities (Unit)', () => {
 
     it('truncates excessively long strings cleanly to 16 chars max', () => {
       expect(sanitizePhoneInput('12345678901234567890')).toHaveLength(16)
+    })
+  })
+
+  describe('sanitizeTenDigitPhone & formatIndianPhone', () => {
+    it('strips non-digits and limits input to 10 digits max', () => {
+      expect(sanitizeTenDigitPhone('9811455290123')).toBe('9811455290')
+      expect(sanitizeTenDigitPhone('+91 98114-55290')).toBe('9811455290')
+      expect(formatIndianPhone('9811455290')).toBe('+91 9811455290')
     })
   })
 

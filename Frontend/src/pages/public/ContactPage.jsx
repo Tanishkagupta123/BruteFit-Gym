@@ -11,16 +11,16 @@ import { BRUTEFIT_LOCATION_CONFIG } from '../../data/gymLocationConfig'
 import { useAppContext } from '../../hooks/useAppContext'
 import {
   EMAIL_REGEX,
+  formatIndianPhone,
   isValidPhoneNumber,
   NAME_REGEX,
-  sanitizePhoneInput,
+  sanitizeTenDigitPhone,
 } from '../../utils/formValidation'
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
 
 export default function ContactPage() {
   const { pushToast, openCallModal, submitJoinEnquiry } = useAppContext()
   const [submittedRecord, setSubmittedRecord] = useState(null)
-  const [ticketSeq, setTicketSeq] = useState(1041)
 
   const {
     register,
@@ -37,22 +37,27 @@ export default function ContactPage() {
     },
   })
 
-  const onSubmit = (values) => {
-    setTicketSeq((prev) => prev + 1)
-    const ticketId = `ENQ-${ticketSeq}`
-    submitJoinEnquiry({
-      name: values.fullName,
-      phone: values.phone,
-      email: values.email,
-      interest: values.subject || 'Contact Form Enquiry',
-      source: 'Contact Page Form',
-    })
-    setSubmittedRecord({
-      ...values,
-      ticketId,
-    })
-    pushToast('ENQUIRY SUBMITTED — OUR TEAM WILL REACH OUT SHORTLY')
-    reset()
+  const onSubmit = async (values) => {
+    const formattedPhone = formatIndianPhone(values.phone)
+    try {
+      const saved = await submitJoinEnquiry({
+        name: values.fullName,
+        phone: formattedPhone,
+        email: values.email,
+        interest: values.subject || 'Contact Form Enquiry',
+        source: 'Contact Page Form',
+        notes: values.message?.trim() || '',
+      })
+      setSubmittedRecord({
+        ...values,
+        phone: formattedPhone,
+        ticketId: saved.id,
+      })
+      pushToast('ENQUIRY SUBMITTED — OUR TEAM WILL REACH OUT SHORTLY')
+      reset()
+    } catch (error) {
+      pushToast(error.message || 'ENQUIRY COULD NOT BE SENT — PLEASE RETRY', 'dark')
+    }
   }
 
   return (
@@ -266,22 +271,30 @@ export default function ContactPage() {
                     <label htmlFor="contact-phone" className="sr-only">
                       Phone Number
                     </label>
-                    <input
-                      id="contact-phone"
-                      type="tel"
-                      placeholder="PHONE NUMBER"
-                      {...register('phone', {
-                        required: 'Phone number is required',
-                        onChange: (e) => {
-                          e.target.value = sanitizePhoneInput(e.target.value)
-                        },
-                        validate: (val) =>
-                          isValidPhoneNumber(val) || 'Use 10 digits or 12 digits with 91',
-                      })}
-                      className={`w-full border-2 bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-medium text-[#050505] placeholder:font-condensed placeholder:font-bold placeholder:uppercase placeholder:text-[#292929]/60 transition-colors focus:outline-none focus:ring-2 focus:ring-[#B6FF00] ${
-                        errors.phone ? 'border-[#dc2626] ring-1 ring-[#dc2626]/25' : 'border-[#050505]'
-                      }`}
-                    />
+                    <div className="flex items-stretch">
+                      <span className="inline-flex shrink-0 select-none items-center border-2 border-r-0 border-[#050505] bg-[#E7E7E4] px-3 font-condensed text-sm font-bold text-[#050505]">
+                        +91
+                      </span>
+                      <input
+                        id="contact-phone"
+                        type="tel"
+                        inputMode="numeric"
+                        autoComplete="tel-national"
+                        maxLength={10}
+                        placeholder="9876543210"
+                        {...register('phone', {
+                          required: 'Phone number is required',
+                          onChange: (e) => {
+                            e.target.value = sanitizeTenDigitPhone(e.target.value)
+                          },
+                          validate: (val) =>
+                            isValidPhoneNumber(val) || 'Use 10 digits or 12 digits with 91',
+                        })}
+                        className={`w-full border-2 bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-medium text-[#050505] placeholder:font-condensed placeholder:font-bold placeholder:uppercase placeholder:text-[#292929]/60 transition-colors focus:outline-none focus:ring-2 focus:ring-[#B6FF00] ${
+                          errors.phone ? 'border-[#dc2626] ring-1 ring-[#dc2626]/25' : 'border-[#050505]'
+                        }`}
+                      />
+                    </div>
                     <FieldError message={errors.phone?.message} />
                   </div>
 

@@ -4,7 +4,7 @@ import { NavLink } from 'react-router-dom'
 import { useAppContext } from '../../hooks/useAppContext'
 
 function SidebarBody({ portalTitle, portalBadge, items = [], onNavigate, onClose }) {
-  const { logoutAdmin } = useAppContext()
+  const { logoutAdmin, pendingEnquiryCount = 0 } = useAppContext()
   return (
     <div className="flex h-full flex-col bg-[#101210] text-[#FFFFFF]">
       <div className="flex items-start justify-between border-b border-[#303330] px-5 py-5">
@@ -38,7 +38,7 @@ function SidebarBody({ portalTitle, portalBadge, items = [], onNavigate, onClose
       </div>
 
       <nav aria-label={`${portalTitle} navigation`} className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        {items.map((item) => {
+        {items.filter((item) => !item.hidden).map((item) => {
           const IconComponent = LucideIcons[item.icon] || LucideIcons.Square
           return (
             <NavLink
@@ -46,7 +46,13 @@ function SidebarBody({ portalTitle, portalBadge, items = [], onNavigate, onClose
               to={item.path}
               end={Boolean(item.end)}
               onClick={() => {
-                if (item.isLogout) logoutAdmin()
+                if (item.isLogout) {
+                  if (item.path === '/saas-login') {
+                    localStorage.removeItem('brutefit_platform_access_token')
+                    localStorage.removeItem('brutefit_platform_refresh_token')
+                    localStorage.removeItem('brutefit_platform_role')
+                  } else logoutAdmin()
+                }
                 if (onNavigate) onNavigate()
               }}
               className={({ isActive }) =>
@@ -60,7 +66,12 @@ function SidebarBody({ portalTitle, portalBadge, items = [], onNavigate, onClose
               }
             >
               <IconComponent className="h-4 w-4 shrink-0" />
-              <span className="truncate">{item.label}</span>
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              {item.path === '/gym-admin/enquiries' && pendingEnquiryCount > 0 && (
+                <span className="ml-auto shrink-0 border border-[#050505] bg-[#B6FF00] px-1.5 py-0.5 font-condensed text-[10px] font-bold leading-none text-[#050505]">
+                  {pendingEnquiryCount}
+                </span>
+              )}
             </NavLink>
           )
         })}

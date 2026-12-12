@@ -209,7 +209,7 @@ export function BruteStatStrip({
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.45, delay: 0.12 + idx * 0.08, ease: EASE_INDUSTRIAL }}
-            className={`group/stat relative overflow-hidden border-[#050505] px-3 py-3 text-center font-display text-xl uppercase tracking-wide text-[#050505] sm:px-4 sm:py-3.5 sm:text-2xl lg:text-3xl ${
+            className={`group/stat relative min-w-0 overflow-hidden border-[#050505] px-2 py-3 text-center font-display text-base leading-tight uppercase tracking-wide text-[#050505] sm:px-4 sm:py-3.5 sm:text-2xl lg:text-3xl ${
               idx % 2 === 0 ? 'border-r-2 sm:border-r-4' : ''
             } ${idx < 2 ? 'border-b-2 sm:border-b-4 lg:border-b-0' : ''} ${
               idx < items.length - 1 ? 'lg:border-r-4' : 'lg:border-r-0'
@@ -219,7 +219,7 @@ export function BruteStatStrip({
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 origin-bottom scale-y-0 bg-[#050505] transition-transform duration-300 ease-out group-hover/stat:scale-y-100"
             />
-            <span className="relative z-10 inline-block transition-all duration-300 group-hover/stat:scale-105 group-hover/stat:text-[#B6FF00]">
+            <span className="relative z-10 inline-block max-w-full whitespace-normal break-words transition-all duration-300 group-hover/stat:scale-105 group-hover/stat:text-[#B6FF00]">
               <BruteCountText text={stat} />
             </span>
           </motion.div>

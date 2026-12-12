@@ -4,13 +4,11 @@ import PublicLayout from '../layouts/PublicLayout'
 import GymAdminDashboardPage from '../pages/gym-admin/GymAdminDashboardPage'
 import {
   GymAdminEnquiriesPage,
-  GymAdminPaymentsPage,
   GymAdminPlansPage,
   GymAdminSubscriptionsPage,
 } from '../pages/gym-admin/GymAdminFinancePages'
 import GymAdminMembersPage from '../pages/gym-admin/GymAdminMembersPage'
 import {
-  GymAdminAttendancePage,
   GymAdminProfilePage,
   GymAdminReportsPage,
   GymAdminSettingsPage,
@@ -32,6 +30,17 @@ import MembershipPage from '../pages/public/MembershipPage'
 import ResetPasswordPage from '../pages/public/ResetPasswordPage'
 import ServicesPage from '../pages/public/ServicesPage'
 import TrainersPage from '../pages/public/TrainersPage'
+import PortalLoginPage from '../pages/public/PortalLoginPage'
+import SuperAdminLayout from '../layouts/SuperAdminLayout'
+import SuperAdminDashboardPage from '../pages/super-admin/SuperAdminDashboardPage'
+import { SuperAdminAddGymPage, SuperAdminApprovalsPage, SuperAdminGymsPage, SuperAdminRegistrationsPage } from '../pages/super-admin/SuperAdminClubsPages'
+import { SuperAdminAnalyticsPage, SuperAdminPricingPage, SuperAdminSettingsPage, SuperAdminSubscriptionsPage } from '../pages/super-admin/SuperAdminPlatformPages'
+
+function PortalGate({ children }) {
+  const token = localStorage.getItem('brutefit_platform_access_token')
+  const role = localStorage.getItem('brutefit_platform_role')
+  return token && role === 'SUPER_ADMIN' ? children : <Navigate to="/saas-login" replace />
+}
 
 export default function AppRoutes() {
   return (
@@ -50,6 +59,7 @@ export default function AppRoutes() {
       {/* Private Admin Auth Gate (not linked publicly anywhere) */}
       <Route path="/cage-admin" element={<LoginPage />} />
       <Route path="/gym-admin/login" element={<LoginPage />} />
+      <Route path="/saas-login" element={<PortalLoginPage />} />
       <Route path="/login" element={<Navigate to="/cage-admin" replace />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -61,17 +71,27 @@ export default function AppRoutes() {
         <Route path="members" element={<GymAdminMembersPage />} />
         <Route path="plans" element={<GymAdminPlansPage />} />
         <Route path="subscriptions" element={<GymAdminSubscriptionsPage />} />
-        <Route path="payments" element={<GymAdminPaymentsPage />} />
         <Route path="enquiries" element={<GymAdminEnquiriesPage />} />
         <Route path="trainers" element={<GymAdminTrainersPage />} />
         <Route path="services" element={<GymAdminServicesPage />} />
         <Route path="gallery" element={<GymAdminGalleryPage />} />
         <Route path="cms" element={<GymAdminCmsPage />} />
         <Route path="banners" element={<GymAdminBannersPage />} />
-        <Route path="attendance" element={<GymAdminAttendancePage />} />
         <Route path="reports" element={<GymAdminReportsPage />} />
         <Route path="settings" element={<GymAdminSettingsPage />} />
         <Route path="profile" element={<GymAdminProfilePage />} />
+      </Route>
+
+      <Route path="/super-admin" element={<PortalGate><SuperAdminLayout /></PortalGate>}>
+        <Route index element={<SuperAdminDashboardPage />} />
+        <Route path="gyms" element={<SuperAdminGymsPage />} />
+        <Route path="gyms/new" element={<SuperAdminAddGymPage />} />
+        <Route path="registrations" element={<SuperAdminRegistrationsPage />} />
+        <Route path="approvals" element={<SuperAdminApprovalsPage />} />
+        <Route path="subscriptions" element={<SuperAdminSubscriptionsPage />} />
+        <Route path="pricing" element={<SuperAdminPricingPage />} />
+        <Route path="analytics" element={<SuperAdminAnalyticsPage />} />
+        <Route path="settings" element={<SuperAdminSettingsPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

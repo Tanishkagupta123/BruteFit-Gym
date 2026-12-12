@@ -2,7 +2,7 @@ import { ArrowRight, Dumbbell } from 'lucide-react'
 import { useState } from 'react'
 import logoCrestImg from '../../assets/images/logo-crest.webp'
 import { useAppContext } from '../../hooks/useAppContext'
-import { sanitizePhoneInput, validateLeadFields } from '../../utils/formValidation'
+import { formatIndianPhone, sanitizeTenDigitPhone, validateLeadFields } from '../../utils/formValidation'
 import BruteButton from '../common/BruteButton'
 import BruteModal from '../common/BruteModal'
 import { SuccessReplyCard } from '../common/StateViews'
@@ -20,6 +20,7 @@ export default function JoinAuthModal() {
   const [goal, setGoal] = useState('Strength & Conditioning')
   const [errors, setErrors] = useState({})
   const [submittedLead, setSubmittedLead] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
 
   const handleClose = () => {
     setSubmittedLead(null)
@@ -33,7 +34,7 @@ export default function JoinAuthModal() {
     }
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     const nextErrors = validateLeadFields(
       { name: fullName, phone, email },
@@ -43,19 +44,26 @@ export default function JoinAuthModal() {
       setErrors(nextErrors)
       return
     }
-    const saved = submitJoinEnquiry({
-      name: fullName,
-      phone,
-      email,
-      interest: `${selectedPlan} (${goal})`,
-      source: 'Join Now Popup',
-    })
-    setSubmittedLead(saved)
-    pushToast('REQUEST SUBMITTED — OUR CLUB TEAM WILL CALL YOU SHORTLY')
-    setFullName('')
-    setPhone('')
-    setEmail('')
-    setErrors({})
+    setSubmitting(true)
+    try {
+      const saved = await submitJoinEnquiry({
+        name: fullName,
+        phone: formatIndianPhone(phone),
+        email,
+        interest: `${selectedPlan} (${goal})`,
+        source: 'Join Now Popup',
+      })
+      setSubmittedLead(saved)
+      pushToast('REQUEST SUBMITTED — OUR CLUB TEAM WILL CALL YOU SHORTLY')
+      setFullName('')
+      setPhone('')
+      setEmail('')
+      setErrors({})
+    } catch (error) {
+      pushToast(error.message || 'REQUEST FAILED — PLEASE RETRY', 'dark')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -68,10 +76,14 @@ export default function JoinAuthModal() {
       {submittedLead ? (
         <div className="space-y-4">
           <SuccessReplyCard
-            badge="JOIN REQUEST CONFIRMED"
+            badge={submittedLead.status === 'REENQUIRY' ? 'ALREADY REGISTERED MEMBER' : 'JOIN REQUEST CONFIRMED'}
             referenceId={submittedLead.id}
-            title={`Welcome to BRUTE|FIT, ${submittedLead.name}`}
-            message={`Our club advisor will call you shortly on ${submittedLead.phone} to finalize your plan and floor tour.`}
+            title={submittedLead.status === 'REENQUIRY'
+              ? `Welcome back, ${submittedLead.name}`
+              : `Welcome to BRUTE|FIT, ${submittedLead.name}`}
+            message={submittedLead.status === 'REENQUIRY'
+              ? `This mobile number is already registered. Your new enquiry has been sent to the club team for follow-up.`
+              : `Our club advisor will call you shortly on ${submittedLead.phone} to finalize your plan and floor tour.`}
             meta={`Interest: ${submittedLead.interest}`}
           />
 
@@ -124,20 +136,27 @@ export default function JoinAuthModal() {
               >
                 MOBILE NUMBER *
               </label>
-              <input
-                id="join-pop-phone"
-                type="tel"
-                inputMode="tel"
-                value={phone}
-                onChange={(e) => {
-                  setPhone(sanitizePhoneInput(e.target.value))
-                  clearError('phone')
-                }}
-                placeholder="+91 98765 43210"
-                className={`mt-1 w-full border-2 bg-[#FFFFFF] px-3 py-2 text-sm font-medium text-[#050505] transition-colors focus:outline-none focus:ring-2 focus:ring-[#B6FF00] ${
-                  errors.phone ? 'border-[#dc2626] ring-1 ring-[#dc2626]/25' : 'border-[#050505]'
-                }`}
-              />
+              <div className="mt-1 flex items-stretch">
+                <span className="inline-flex shrink-0 select-none items-center border-2 border-r-0 border-[#050505] bg-[#E7E7E4] px-3 font-condensed text-sm font-bold text-[#050505]">
+                  +91
+                </span>
+                <input
+                  id="join-pop-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  maxLength={10}
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(sanitizeTenDigitPhone(e.target.value))
+                    clearError('phone')
+                  }}
+                  placeholder="9876543210"
+                  className={`w-full border-2 bg-[#FFFFFF] px-3 py-2 text-sm font-medium text-[#050505] transition-colors focus:outline-none focus:ring-2 focus:ring-[#B6FF00] ${
+                    errors.phone ? 'border-[#dc2626] ring-1 ring-[#dc2626]/25' : 'border-[#050505]'
+                  }`}
+                />
+              </div>
               <FieldError message={errors.phone} />
             </div>
           </div>
@@ -211,9 +230,10 @@ export default function JoinAuthModal() {
 
           <button
             type="submit"
-            className="group brute-angle-both mt-2 flex w-full items-center justify-center gap-2 bg-[#B6FF00] py-3.5 font-display text-2xl uppercase tracking-wider text-[#050505] transition-all duration-200 hover:bg-[#050505] hover:text-[#B6FF00]"
+            disabled={submitting}
+            className="group brute-angle-both mt-2 flex w-full items-center justify-center gap-2 bg-[#B6FF00] py-3.5 font-display text-2xl uppercase tracking-wider text-[#050505] transition-all duration-200 hover:bg-[#050505] hover:text-[#B6FF00] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <span>SUBMIT JOIN REQUEST</span>
+            <span>{submitting ? 'SUBMITTING…' : 'SUBMIT JOIN REQUEST'}</span>
             <ArrowRight className="h-5 w-5 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />
           </button>
         </form>

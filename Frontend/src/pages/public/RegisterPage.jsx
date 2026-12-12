@@ -6,6 +6,7 @@ import BruteInput from '../../components/forms/BruteInput'
 import AuthSplitShell from '../../components/layout/AuthSplitShell'
 import { useAppContext } from '../../hooks/useAppContext'
 import { useToast } from '../../hooks/useToast'
+import { sanitizeTenDigitPhone } from '../../utils/formValidation'
 
 export default function RegisterPage() {
   const navigate = useNavigate()
@@ -88,14 +89,18 @@ export default function RegisterPage() {
           <BruteInput
             id="reg-phone"
             type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            maxLength={10}
+            prefix="+91"
             label="PHONE NUMBER"
-            hint="10+ digit contact number"
-            errorText="Enter a valid phone number."
+            hint="10-digit mobile number"
+            errorText="Enter a valid 10-digit phone number."
             required
-            minLength={7}
+            minLength={10}
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="Phone Number"
+            onChange={(e) => setPhone(sanitizeTenDigitPhone(e.target.value))}
+            placeholder="9876543210"
           />
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

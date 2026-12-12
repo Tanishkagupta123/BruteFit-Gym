@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import BruteInput, { FieldError } from '../../components/forms/BruteInput'
 import { SuccessReplyCard } from '../../components/common/StateViews'
 import ToastStack from '../../components/common/ToastStack'
+import BruteConfirmModal from '../../components/common/BruteConfirmModal'
 import { AppProvider } from '../../context/AppContext'
 import { useAppContext } from '../../hooks/useAppContext'
 
@@ -84,5 +85,29 @@ describe('Core UI Components (Unit)', () => {
     await waitForElementToBeRemoved(() =>
       screen.queryByText('SPOT BOOKED FOR RASHI — SAT 09:00 AM'),
     )
+  })
+
+  it('shows custom delete confirmation popup and wires Cancel/Delete actions', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    const onConfirm = vi.fn()
+    render(
+      <BruteConfirmModal
+        isOpen
+        title="Delete this enquiry?"
+        message="Delete enquiry from Rashi Mehta? This cannot be undone."
+        onClose={onClose}
+        onConfirm={onConfirm}
+      />,
+    )
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByText('Delete enquiry from Rashi Mehta? This cannot be undone.')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+
+    await user.click(screen.getByRole('button', { name: 'DELETE' }))
+    expect(onConfirm).toHaveBeenCalledTimes(1)
   })
 })

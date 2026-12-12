@@ -3,8 +3,10 @@ import { useLayoutEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import CallNowModal from '../components/auth/CallNowModal'
 import JoinAuthModal from '../components/auth/JoinAuthModal'
+import VisitorAnalytics from '../components/common/VisitorAnalytics'
 import PublicFooter from '../components/layout/PublicFooter'
 import PublicNavbar from '../components/layout/PublicNavbar'
+import PromoBannerRibbon from '../components/layout/PromoBannerRibbon'
 import { useAppContext } from '../hooks/useAppContext'
 
 export default function PublicLayout() {
@@ -19,11 +21,13 @@ export default function PublicLayout() {
 
   return (
     <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#050505] text-[#FFFFFF]">
+      <PromoBannerRibbon />
       <PublicNavbar />
       <main className="flex w-full min-w-0 flex-1 flex-col">
         <Outlet />
       </main>
       <PublicFooter />
+      <VisitorAnalytics />
 
       {/* Sleek Circular Floating Call Trigger (expands cleanly on hover) */}
       <button

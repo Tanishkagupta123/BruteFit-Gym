@@ -1,9 +1,10 @@
 import { render, screen, waitForElementToBeRemoved, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ToastStack from '../../components/common/ToastStack'
 import { AppProvider } from '../../context/AppContext'
+import apiClient from '../../services/apiClient'
 import ContactPage from '../../pages/public/ContactPage'
 import MembershipPage from '../../pages/public/MembershipPage'
 import ServicesPage from '../../pages/public/ServicesPage'
@@ -21,6 +22,23 @@ function renderPage(ui) {
 }
 
 describe('Public Pages Flows (Integration)', () => {
+  beforeEach(() => {
+    // Forms submit to the real API by design; mock that boundary so the
+    // suite is deterministic without a running backend (e.g. in CI).
+    // GETs return [] so pages keep their bundled catalogue, and the
+    // enquiry POST echoes the submitted lead like the Django API does.
+    vi.spyOn(apiClient, 'get').mockResolvedValue({ data: [] })
+    vi.spyOn(apiClient, 'post').mockImplementation((url, payload = {}) =>
+      Promise.resolve({
+        data: url === '/public/enquiries/'
+          ? { id: 4242, status: 'PENDING', created_at: new Date().toISOString(), ...payload }
+          : {},
+      }),
+    )
+    vi.spyOn(apiClient, 'patch').mockResolvedValue({ data: {} })
+    vi.spyOn(apiClient, 'delete').mockResolvedValue({ data: {} })
+  })
+
   it('filters Services programs and completes session spot booking flow', async () => {
     const user = userEvent.setup({ delay: null })
     renderPage(<ServicesPage />)
@@ -130,7 +148,7 @@ describe('Public Pages Flows (Integration)', () => {
     // Fill valid values
     await user.type(screen.getByPlaceholderText('FULL NAME'), 'Kabir Sen')
     await user.type(screen.getByPlaceholderText('EMAIL ADDRESS'), 'kabir@brutefit.in')
-    await user.type(screen.getByPlaceholderText('PHONE NUMBER'), '919811455290')
+    await user.type(screen.getByLabelText('Phone Number'), '9811455290')
     await user.type(screen.getByPlaceholderText('SUBJECT'), 'Trial Pass Enquiry')
     await user.type(
       screen.getByPlaceholderText('MESSAGE'),

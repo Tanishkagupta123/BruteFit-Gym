@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
 import {
   ArrowRight,
-  CreditCard,
   MessageSquare,
   ScanLine,
   TrendingUp,
@@ -11,24 +11,79 @@ import {
 import BruteBarChart from '../../components/charts/BruteBarChart'
 import BruteButton from '../../components/common/BruteButton'
 import StatusBadge from '../../components/common/StatusBadge'
-import {
-  GYM_ADMIN_REVENUE_CHART,
-  INITIAL_ADMIN_ATTENDANCE,
-  INITIAL_GYM_MEMBERS,
-} from '../../data/adminPortalData'
+import { GYM_ADMIN_REVENUE_CHART } from '../../data/adminPortalData'
 import { useAppContext } from '../../hooks/useAppContext'
 import { formatCurrency } from '../../utils/formatters'
 import { EASE_INDUSTRIAL } from '../../utils/motionTokens'
+import apiClient from '../../services/apiClient'
 
 const KPI_CARDS = [
-  { label: 'ACTIVE MEMBERS', value: '542', note: '+28 THIS MONTH', accent: 'lime', Icon: Users },
-  { label: 'MONTHLY REVENUE', value: formatCurrency(684000), note: '+14.2% VS NOV', accent: 'black', Icon: TrendingUp },
-  { label: 'TODAY CHECK-INS', value: '184', note: 'PEAK 07:00 AM', accent: 'white', Icon: ScanLine },
-  { label: 'OPEN ENQUIRIES', value: '12', note: '2 UNASSIGNED LEADS', accent: 'white', Icon: MessageSquare },
+  { label: 'ACTIVE MEMBERS', accent: 'lime', Icon: Users },
+  { label: 'MONTHLY REVENUE', accent: 'black', Icon: TrendingUp },
+  { label: 'TODAY CHECK-INS', accent: 'white', Icon: ScanLine },
+  { label: 'OPEN ENQUIRIES', accent: 'white', Icon: MessageSquare },
 ]
 
 export default function GymAdminDashboardPage() {
-  const { gymEnquiries } = useAppContext()
+  const { gymEnquiries, pushToast } = useAppContext()
+  const [dashboard, setDashboard] = useState(null)
+  const [members, setMembers] = useState([])
+  const [attendance, setAttendance] = useState([])
+
+  useEffect(() => {
+    let active = true
+    let failureLogged = false
+
+    const loadDashboard = () => {
+      apiClient.get('/admin/dashboard/')
+        .then(({ data }) => {
+          if (!active) return
+          failureLogged = false
+          setDashboard(data)
+        })
+        .catch(() => {
+          if (active && !failureLogged) {
+            failureLogged = true
+            pushToast('DASHBOARD COULD NOT LOAD LIVE DATA', 'dark')
+          }
+        })
+    }
+
+    Promise.all([apiClient.get('/admin/members/'), apiClient.get('/admin/attendance/')])
+      .then(([memberList, attendanceList]) => {
+        if (!active) return
+        setMembers(memberList.data)
+        setAttendance(attendanceList.data)
+      })
+      .catch(() => {
+        if (active) pushToast('DASHBOARD COULD NOT LOAD LIVE DATA', 'dark')
+      })
+
+    loadDashboard()
+    const refreshTimer = window.setInterval(loadDashboard, 30000)
+    window.addEventListener('focus', loadDashboard)
+
+    return () => {
+      active = false
+      window.clearInterval(refreshTimer)
+      window.removeEventListener('focus', loadDashboard)
+    }
+  }, [pushToast])
+
+  const kpiCards = [
+    { ...KPI_CARDS[0], value: dashboard?.active_members ?? '—', note: 'FROM MEMBER DATABASE' },
+    { ...KPI_CARDS[1], value: dashboard ? formatCurrency(dashboard.monthly_revenue) : '—', note: 'PAID RECORDS THIS MONTH' },
+    { ...KPI_CARDS[2], value: dashboard?.today_checkins ?? '—', note: 'CHECK-INS TODAY' },
+    { ...KPI_CARDS[3], value: dashboard?.pending_enquiries ?? '—', note: 'PENDING LEADS' },
+  ]
+  const actualRevenueChart = dashboard?.revenue_chart || []
+  const hasActualRevenue = actualRevenueChart.some((item) => Number(item.value) > 0)
+  const revenueChart = hasActualRevenue
+    ? actualRevenueChart
+    : actualRevenueChart.map((item, index) => ({
+      ...item,
+      value: GYM_ADMIN_REVENUE_CHART[index]?.value ?? (index + 1) * 100,
+    }))
 
   return (
     <div className="space-y-6">
@@ -53,16 +108,12 @@ export default function GymAdminDashboardPage() {
             <UserPlus className="h-4 w-4 stroke-[2.5]" />
             <span>MANAGE MEMBERS</span>
           </BruteButton>
-          <BruteButton to="/gym-admin/attendance" variant="outlineLight">
-            <ScanLine className="h-4 w-4" />
-            <span>QR CHECK-IN DESK</span>
-          </BruteButton>
         </div>
       </motion.div>
 
       {/* 4 KPI Cards with Stagger + Spring Hover */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {KPI_CARDS.map((card, idx) => {
+        {kpiCards.map((card, idx) => {
           const IconComp = card.Icon
           const surface =
             card.accent === 'lime'
@@ -111,8 +162,10 @@ export default function GymAdminDashboardPage() {
         >
           <BruteBarChart
             title="CLUB REVENUE TREND (₹ IN THOUSANDS)"
-            subtitle="SUBSCRIPTIONS + PT PACKAGES • H2 2026"
-            data={GYM_ADMIN_REVENUE_CHART}
+            subtitle={hasActualRevenue ? 'PAID RECEIPTS • LAST 6 MONTHS' : 'DEMO TREND • LIVE RECEIPTS REPLACE THIS'}
+            data={revenueChart}
+            isDemo={Boolean(dashboard && !hasActualRevenue)}
+            loading={!dashboard}
           />
 
           {/* Recent Memberships Expiring */}
@@ -125,7 +178,7 @@ export default function GymAdminDashboardPage() {
               </BruteButton>
             </div>
             <div className="divide-y-2 divide-[#D6D6D2]">
-              {INITIAL_GYM_MEMBERS.slice(0, 4).map((m) => (
+              {members.slice(0, 4).map((m) => (
                 <div
                   key={m.id}
                   className="flex flex-wrap items-center justify-between gap-3 px-2 py-2.5 transition-all duration-150 hover:translate-x-1 hover:bg-[#E7E7E4]"
@@ -133,12 +186,12 @@ export default function GymAdminDashboardPage() {
                   <div>
                     <div className="font-condensed text-sm font-bold uppercase">{m.name}</div>
                     <div className="text-xs text-[#292929]">
-                      {m.plan} • Coach {m.coach}
+                      {m.plan_name || 'UNASSIGNED'} • Coach {m.coach_name || 'UNASSIGNED'}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="font-condensed text-xs font-bold text-[#292929]">
-                      EXP {m.expiry}
+                      EXP {m.expiry_date || '—'}
                     </span>
                     <StatusBadge status={m.status} />
                   </div>
@@ -163,15 +216,15 @@ export default function GymAdminDashboardPage() {
               </BruteButton>
             </div>
             <div className="space-y-2.5">
-              {INITIAL_ADMIN_ATTENDANCE.map((a) => (
+              {attendance.slice(0, 4).map((a) => (
                 <div
                   key={a.id}
                   className="flex items-center justify-between border-2 border-[#050505] bg-[#E7E7E4] p-3 transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#B6FF00]/30"
                 >
                   <div>
-                    <div className="font-condensed text-sm font-bold uppercase">{a.name}</div>
+                    <div className="font-condensed text-sm font-bold uppercase">{a.member_name}</div>
                     <div className="text-xs font-semibold text-[#292929]">
-                      {a.zone} • {a.checkIn}
+                      {a.zone} • {new Date(a.checked_in_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                     </div>
                   </div>
                   <StatusBadge status={a.status} />
@@ -202,12 +255,6 @@ export default function GymAdminDashboardPage() {
                   <StatusBadge status={enq.status} />
                 </div>
               ))}
-            </div>
-            <div className="mt-4 pt-2">
-              <BruteButton to="/gym-admin/payments" variant="outlineLight" size="sm" className="w-full">
-                <CreditCard className="h-4 w-4" />
-                <span>OPEN PAYMENTS LEDGER</span>
-              </BruteButton>
             </div>
           </div>
         </motion.div>

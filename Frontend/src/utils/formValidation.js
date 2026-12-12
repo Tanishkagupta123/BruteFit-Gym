@@ -8,6 +8,22 @@ export function sanitizePhoneInput(value) {
   return String(value || '').replace(/[^\d+\s()-]/g, '').slice(0, 16)
 }
 
+/**
+ * Keep only digits (max 10) for +91-prefixed Indian mobile inputs.
+ */
+export function sanitizeTenDigitPhone(value) {
+  let digits = String(value || '').replace(/\D/g, '')
+  if (digits.length > 10 && digits.startsWith('91')) {
+    digits = digits.slice(2)
+  }
+  return digits.slice(0, 10)
+}
+
+export function formatIndianPhone(value) {
+  const digits = sanitizeTenDigitPhone(value)
+  return digits ? `+91 ${digits}` : ''
+}
+
 export function isValidPhoneNumber(value) {
   const digits = String(value || '').replace(/\D/g, '')
   if (digits.length === 10) return true
