@@ -40,6 +40,10 @@ apiClient.interceptors.response.use(
     const scope = request?._authScope || 'admin'
     const refresh = localStorage.getItem(`brutefit_${scope}_refresh_token`) || (scope === 'admin' ? localStorage.getItem('brutefit_refresh_token') : '')
     if (error.response?.status !== 401 || !refresh || request?._refreshAttempted || request?.url?.includes('/auth/')) {
+      if (error.response?.status === 401 && scope === 'admin' && !request?.url?.includes('/auth/')) {
+        clearPortalAuth('admin')
+        window.dispatchEvent(new Event('brutefit-admin-expired'))
+      }
       return Promise.reject(error)
     }
 
@@ -51,10 +55,8 @@ apiClient.interceptors.response.use(
       request.headers.Authorization = `Bearer ${data.access}`
       return apiClient(request)
     } catch (refreshError) {
-      localStorage.removeItem(`brutefit_${scope}_access_token`)
-      localStorage.removeItem(`brutefit_${scope}_refresh_token`)
-      if (scope === 'admin') { localStorage.removeItem('brutefit_access_token'); localStorage.removeItem('brutefit_refresh_token') }
-      window.sessionStorage.removeItem('brutefit_admin_auth')
+      clearPortalAuth(scope)
+      if (scope === 'admin') window.dispatchEvent(new Event('brutefit-admin-expired'))
       return Promise.reject(refreshError)
     }
   },

@@ -56,7 +56,7 @@ export default function TrainersPage() {
 
   useEffect(() => {
     apiClient.get('/public/trainers/').then(({ data }) => {
-      if (data.length) setTrainers(data.map((trainer) => {
+      if (Array.isArray(data)) setTrainers(data.map((trainer) => {
         const staticCoach = TRAINERS_ROSTER.find(
           (coach) => coach.name.trim().toUpperCase() === String(trainer.name || '').trim().toUpperCase(),
         )
@@ -215,6 +215,14 @@ export default function TrainersPage() {
             </p>
           </BruteReveal>
 
+          {filteredTrainers.length === 0 ? (
+            <div className="border-4 border-[#050505] bg-[#FFFFFF] p-8 text-center shadow-[6px_6px_0_#050505]">
+              <div className="font-display text-3xl uppercase">COACHING ROSTER UPDATING</div>
+              <p className="mt-2 text-sm text-[#292929]">
+                Our coaching schedule is currently being updated. Contact our front desk for 1-on-1 personal training availability.
+              </p>
+            </div>
+          ) : (
           <motion.div layout className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {filteredTrainers.map((coach, idx) => (
@@ -284,6 +292,7 @@ export default function TrainersPage() {
               ))}
             </AnimatePresence>
           </motion.div>
+          )}
 
           {/* 3. TRAINER EXPERTISE MARQUEE */}
           <BruteReveal className="mt-14 border-t-4 border-[#050505] pt-8">

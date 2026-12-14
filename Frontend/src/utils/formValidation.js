@@ -1,5 +1,5 @@
 export const NAME_REGEX = /^[A-Za-z][A-Za-z\s.'-]{1,48}$/
-export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+export const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/
 
 /**
  * Strip non-phone characters while typing so users can only enter digits and +, space, -, (, ).
@@ -43,7 +43,7 @@ export function validatePhoneField(phone) {
   const trimmed = String(phone || '').trim()
   if (!trimmed) return 'Please enter your phone number'
   if (!isValidPhoneNumber(trimmed)) {
-    return 'Use 10 digits or 12 digits with 91'
+    return 'Enter a valid 10-digit mobile number'
   }
   return ''
 }

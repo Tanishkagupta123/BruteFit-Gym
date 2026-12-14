@@ -25,9 +25,9 @@ describe('Public Pages Flows (Integration)', () => {
   beforeEach(() => {
     // Forms submit to the real API by design; mock that boundary so the
     // suite is deterministic without a running backend (e.g. in CI).
-    // GETs return [] so pages keep their bundled catalogue, and the
+    // GETs simulate an offline backend so pages keep their bundled catalogue, and the
     // enquiry POST echoes the submitted lead like the Django API does.
-    vi.spyOn(apiClient, 'get').mockResolvedValue({ data: [] })
+    vi.spyOn(apiClient, 'get').mockRejectedValue(new Error('offline'))
     vi.spyOn(apiClient, 'post').mockImplementation((url, payload = {}) =>
       Promise.resolve({
         data: url === '/public/enquiries/'
@@ -65,7 +65,7 @@ describe('Public Pages Flows (Integration)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'CONFIRM MY SPOT' }))
 
     expect(within(dialog).getByText('Please enter your full name')).toBeInTheDocument()
-    expect(within(dialog).getByText('Use 10 digits or 12 digits with 91')).toBeInTheDocument()
+    expect(within(dialog).getByText('Enter a valid 10-digit mobile number')).toBeInTheDocument()
     expect(
       within(dialog).getByText('Enter a valid email (e.g. name@domain.com)'),
     ).toBeInTheDocument()

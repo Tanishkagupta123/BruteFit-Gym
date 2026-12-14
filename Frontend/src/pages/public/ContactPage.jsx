@@ -288,7 +288,7 @@ export default function ContactPage() {
                             e.target.value = sanitizeTenDigitPhone(e.target.value)
                           },
                           validate: (val) =>
-                            isValidPhoneNumber(val) || 'Use 10 digits or 12 digits with 91',
+                            isValidPhoneNumber(val) || 'Enter a valid 10-digit mobile number',
                         })}
                         className={`w-full border-2 bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-medium text-[#050505] placeholder:font-condensed placeholder:font-bold placeholder:uppercase placeholder:text-[#292929]/60 transition-colors focus:outline-none focus:ring-2 focus:ring-[#B6FF00] ${
                           errors.phone ? 'border-[#dc2626] ring-1 ring-[#dc2626]/25' : 'border-[#050505]'

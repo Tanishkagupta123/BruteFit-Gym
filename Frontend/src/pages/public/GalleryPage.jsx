@@ -53,8 +53,8 @@ export default function GalleryPage() {
       const managed = content.data.some((item) => item.key === GALLERY_DEFAULTS_MARKER)
       const galleryHero = gallery.data.find((photo) => photo.tag === 'HERO')
       if (galleryHero) setHeroPhoto({ src: galleryHero.image_url, title: galleryHero.title })
-      else if (managed) setHeroPhoto(null)
-      if (gallery.data.length || managed) setPhotos(gallery.data.filter((photo) => photo.tag !== 'HERO').map((photo) => ({
+      else if (managed || Array.isArray(gallery.data)) setHeroPhoto(null)
+      if (Array.isArray(gallery.data)) setPhotos(gallery.data.filter((photo) => photo.tag !== 'HERO').map((photo) => ({
         ...photo, src: photo.image_url, category: photo.tag || 'FACILITY', zone: 'BRUTE|FIT FACILITY',
         imageKey: null, span: 'lg:col-span-4', caption: '',
       })))

@@ -30,7 +30,7 @@ export default function MembershipPage() {
 
   useEffect(() => {
     apiClient.get('/public/plans/').then(({ data }) => {
-      if (data.length) setTiers(data.map((plan) => ({
+      if (Array.isArray(data)) setTiers(data.map((plan) => ({
         id: plan.id,
         name: plan.name,
         badge: plan.badge,
@@ -179,6 +179,14 @@ export default function MembershipPage() {
       {/* 2. PRICING TIERS */}
       <section className="border-b-4 border-[#050505] bg-concrete py-12 text-[#050505] lg:py-16">
         <div className="w-full px-4 sm:px-6 lg:px-8">
+          {tiers.length === 0 ? (
+            <div className="border-4 border-[#050505] bg-[#FFFFFF] p-8 text-center shadow-[6px_6px_0_#050505]">
+              <div className="font-display text-3xl uppercase">MEMBERSHIP PLANS UPDATING</div>
+              <p className="mt-2 text-sm text-[#292929]">
+                New seasonal membership tiers and club packages are being finalized. Contact our front desk for immediate pricing and trial access.
+              </p>
+            </div>
+          ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {tiers.map((tier, idx) => {
               const isAnnual = billing === 'annual'
@@ -310,6 +318,7 @@ export default function MembershipPage() {
               )
             })}
           </div>
+          )}
         </div>
       </section>
 

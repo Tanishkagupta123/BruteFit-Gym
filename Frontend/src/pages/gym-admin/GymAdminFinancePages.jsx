@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Check, CheckCircle2, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { Check, CheckCircle2, Eye, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import BruteButton from '../../components/common/BruteButton'
 import BruteModal from '../../components/common/BruteModal'
@@ -494,6 +494,7 @@ export function GymAdminEnquiriesPage() {
     requestConfirm,
   } = useAppContext()
   const [convertTarget, setConvertTarget] = useState(null)
+  const [inspectEnquiry, setInspectEnquiry] = useState(null)
   const [convertedMember, setConvertedMember] = useState(null)
   const [alreadyRegistered, setAlreadyRegistered] = useState(false)
   const [reenquiryLead, setReenquiryLead] = useState(null)
@@ -658,10 +659,8 @@ export function GymAdminEnquiriesPage() {
       render: (r) => (
         <div>
           <div className="font-semibold">{r.source}</div>
-          {(r.device_summary || r.city) && (
-            <div className="text-xs text-[#525252]">
-              {[r.device_summary, r.city].filter(Boolean).join(' • ')}
-            </div>
+          {r.device_summary && (
+            <div className="text-xs text-[#525252]">{r.device_summary}</div>
           )}
           {r.journey_summary && (
             <div className="mt-0.5 text-[11px] font-semibold text-[#050505]">
@@ -694,6 +693,15 @@ export function GymAdminEnquiriesPage() {
       header: 'MANAGE',
       render: (r) => (
         <div className="flex flex-nowrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setInspectEnquiry(r)}
+            className="shrink-0 border-2 border-[#050505] bg-[#FFFFFF] p-1.5 hover:bg-[#B6FF00]"
+            aria-label={`View details for ${r.name}`}
+            title="View full enquiry details"
+          >
+            <Eye className="h-3.5 w-3.5" />
+          </button>
           {r.status !== 'REENQUIRY' && (
             <button
               type="button"
@@ -741,6 +749,65 @@ export function GymAdminEnquiriesPage() {
         filterOptions={['PENDING', 'REENQUIRY', 'APPROVED', 'CONTACTED', 'CLOSED']}
         filterKey="status"
       />
+
+      <BruteModal
+        isOpen={Boolean(inspectEnquiry)}
+        title={inspectEnquiry ? `${inspectEnquiry.displayId} • ${inspectEnquiry.name}` : ''}
+        subtitle={inspectEnquiry ? `${inspectEnquiry.source} • ${inspectEnquiry.date}` : ''}
+        onClose={() => setInspectEnquiry(null)}
+      >
+        {inspectEnquiry && (
+          <div className="space-y-3 text-sm">
+            <div className="flex items-center justify-between border-2 border-[#050505] bg-[#F3F4F2] px-3 py-2">
+              <span className="font-condensed text-xs font-bold uppercase tracking-wider text-[#292929]">
+                CURRENT STATUS
+              </span>
+              <StatusBadge status={inspectEnquiry.status} />
+            </div>
+
+            <div className="divide-y divide-[#D6D6D2] border-2 border-[#050505] bg-[#FFFFFF]">
+              {[
+                ['Lead Name', inspectEnquiry.name],
+                ['Phone', inspectEnquiry.phone || '—'],
+                ['Email', inspectEnquiry.email || '—'],
+                ['Interested In', inspectEnquiry.interest || '—'],
+                ['Notes / Message', inspectEnquiry.notes || '—'],
+                ['Source', inspectEnquiry.source || '—'],
+                ['Device & Browser', inspectEnquiry.device_summary || '—'],
+                ['Pages Journey', inspectEnquiry.journey_summary || '—'],
+                ['Received At', inspectEnquiry.date || '—'],
+              ].map(([label, val]) => (
+                <div key={label} className="flex items-start justify-between gap-4 px-3 py-2">
+                  <span className="shrink-0 font-condensed text-xs font-bold uppercase tracking-wider text-[#525252]">
+                    {label}
+                  </span>
+                  <span className="text-right font-medium text-[#050505] break-words">{val}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex justify-end gap-2 border-t-2 border-[#050505] pt-3">
+              <BruteButton variant="outlineDark" size="sm" onClick={() => setInspectEnquiry(null)}>
+                CLOSE
+              </BruteButton>
+              {inspectEnquiry.status !== 'APPROVED' && (
+                <BruteButton
+                  variant="lime"
+                  size="sm"
+                  onClick={() => {
+                    const target = inspectEnquiry
+                    setInspectEnquiry(null)
+                    openConvert(target)
+                  }}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>{inspectEnquiry.status === 'REENQUIRY' ? 'VIEW MEMBER' : 'CONVERT LEAD'}</span>
+                </BruteButton>
+              )}
+            </div>
+          </div>
+        )}
+      </BruteModal>
 
       <BruteModal
         isOpen={Boolean(convertTarget)}

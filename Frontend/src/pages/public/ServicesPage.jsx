@@ -57,7 +57,7 @@ export default function ServicesPage() {
 
   useEffect(() => {
     apiClient.get('/public/services/').then(({ data }) => {
-      if (data.length) setServices(data.map((service) => ({
+      if (Array.isArray(data)) setServices(data.map((service) => ({
         ...service, title: service.name, summary: service.description, imageKey: service.image_key,
         scheduleNote: service.schedule_note, intensity: service.intensity,
       })))
@@ -204,6 +204,14 @@ export default function ServicesPage() {
       {/* 2. SERVICES GRID WITH SMOOTH LAYOUT TRANSITIONS */}
       <section className="border-b-4 border-[#050505] bg-concrete py-12 text-[#050505] lg:py-16">
         <div className="w-full px-4 sm:px-6 lg:px-8">
+          {filteredServices.length === 0 ? (
+            <div className="border-4 border-[#050505] bg-[#FFFFFF] p-8 text-center shadow-[6px_6px_0_#050505]">
+              <div className="font-display text-3xl uppercase">TRAINING PROGRAMS UPDATING</div>
+              <p className="mt-2 text-sm text-[#292929]">
+                New class schedules and floor programs are being finalized. Contact our front desk to reserve a personalized training session.
+              </p>
+            </div>
+          ) : (
           <motion.div layout className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {filteredServices.map((service, idx) => (
@@ -282,6 +290,7 @@ export default function ServicesPage() {
               ))}
             </AnimatePresence>
           </motion.div>
+          )}
         </div>
       </section>
 

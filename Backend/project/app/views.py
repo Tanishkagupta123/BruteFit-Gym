@@ -87,7 +87,7 @@ class PublicEnquiryCreateView(generics.CreateAPIView):
             client_platform=_clean_analytics_label(request.data.get('client_platform', ''), 40),
             client_device_type=_clean_analytics_label(request.data.get('client_device_type', ''), 12),
         )
-        city = resolve_ip_city(get_client_ip(request))
+        city = resolve_ip_city(get_client_ip(request), request=request)
         visitor_id = _clean_analytics_label(serializer.validated_data.get('visitor_id', ''), 36)
         journey_summary = ''
         if visitor_id:
@@ -264,7 +264,7 @@ class PublicVisitorPageView(APIView):
             device_model=_clean_analytics_label(device['device_model'], 80),
             os_name=_clean_analytics_label(device['os_name'], 40),
             browser_name=_clean_analytics_label(device['browser_name'], 40),
-            city=_clean_analytics_label(resolve_ip_city(get_client_ip(request)), 80),
+            city=_clean_analytics_label(resolve_ip_city(get_client_ip(request), request=request), 80),
         )
         return Response({'id': page_view.pk}, status=status.HTTP_201_CREATED)
 

@@ -145,7 +145,7 @@ describe('Public Navbar, Modals & Admin Enquiry Sync (Integration)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'SUBMIT JOIN REQUEST' }))
 
     expect(within(dialog).getByText('Use letters and spaces only')).toBeInTheDocument()
-    expect(within(dialog).getByText('Use 10 digits or 12 digits with 91')).toBeInTheDocument()
+    expect(within(dialog).getByText('Enter a valid 10-digit mobile number')).toBeInTheDocument()
 
     // Fix inputs with valid name + 12-digit 91 phone number
     await user.clear(within(dialog).getByLabelText('FULL NAME *'))

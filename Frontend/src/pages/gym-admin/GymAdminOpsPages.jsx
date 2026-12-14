@@ -345,7 +345,7 @@ export function GymAdminReportsPage() {
             </div>
             <h2 className="mt-1 font-display text-3xl uppercase">VISITOR INSIGHTS</h2>
             <p className="mt-1 text-xs text-[#525252]">
-              Tracks device/browser, approximate city, traffic source, pages journey, and new vs returning visits.
+              Tracks device/browser, traffic source, pages journey, and new vs returning visits.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -489,7 +489,6 @@ export function GymAdminReportsPage() {
                   <tr>
                     <th className="px-4 py-3">Time</th>
                     <th className="px-4 py-3">Device / Browser</th>
-                    <th className="px-4 py-3">City (Approx)</th>
                     <th className="px-4 py-3">Source</th>
                     <th className="px-4 py-3">Page &amp; Journey</th>
                     <th className="px-4 py-3">Visit</th>
@@ -512,11 +511,8 @@ export function GymAdminReportsPage() {
                           <div className="font-bold">{visit.device_model || visit.device_type} • {visit.browser_name}</div>
                           <div className="text-xs text-[#737373]">{visit.os_name}</div>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3">
-                          <span className="font-semibold">{visit.city || 'Unknown'}</span>
-                        </td>
                         <td className="px-4 py-3">
-                          {visit.source || 'Direct / unknown'}
+                          {visit.source || 'Direct Visit'}
                           {visit.campaign && <div className="text-xs text-[#737373]">{visit.campaign}</div>}
                         </td>
                         <td className="px-4 py-3">

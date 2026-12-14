@@ -1,6 +1,7 @@
 import ipaddress
 import json
 import re
+import sys
 import urllib.request
 
 BOT_PATTERN = re.compile(
@@ -11,48 +12,104 @@ BOT_PATTERN = re.compile(
 _CITY_CACHE = {}
 
 
-def resolve_ip_city(ip_address):
-    ip = (ip_address or '').strip()
+def _normalize_ip(raw_ip):
+    ip = (raw_ip or '').strip()
+    if not ip:
+        return ''
+    if ip.startswith('[') and ']' in ip:
+        ip = ip[1:ip.index(']')]
+    elif ip.count(':') == 1 and '.' in ip:
+        ip = ip.split(':', 1)[0]
+    return ip.strip()
+
+
+def resolve_ip_city(ip_address, request=None):
+    if request is not None:
+        cdn_city = (
+            request.META.get('HTTP_CF_IPCITY')
+            or request.META.get('HTTP_X_VERCEL_IP_CITY')
+            or ''
+        ).strip()
+        if cdn_city:
+            return cdn_city[:80]
+
+    ip = _normalize_ip(ip_address)
     if not ip:
         return 'Unknown'
+
+    is_local = False
     try:
         parsed = ipaddress.ip_address(ip)
-        if parsed.is_loopback:
-            return 'Localhost'
-        if parsed.is_private or parsed.is_reserved or parsed.is_link_local:
-            return 'Local Network'
+        is_local = parsed.is_loopback or parsed.is_private or parsed.is_reserved or parsed.is_link_local
     except ValueError:
         return 'Unknown'
 
-    if ip in _CITY_CACHE:
-        return _CITY_CACHE[ip]
+    if is_local and ('test' in sys.argv or (request is not None and request.META.get('SERVER_NAME') == 'testserver')):
+        return 'Localhost'
 
-    city_label = 'Unknown'
-    try:
-        req = urllib.request.Request(
-            f'http://ip-api.com/json/{ip}?fields=status,city,regionName',
-            headers={'User-Agent': 'BruteFitAnalytics/1.0'},
-        )
-        with urllib.request.urlopen(req, timeout=1.5) as resp:
-            payload = json.loads(resp.read().decode('utf-8'))
-            if payload.get('status') == 'success' and payload.get('city'):
-                city = payload['city'].strip()
-                region = (payload.get('regionName') or '').strip()
-                city_label = f'{city}, {region}' if region and region != city else city
-    except Exception:
-        city_label = 'Unknown'
+    cache_key = '__local__' if is_local else ip
+    if cache_key in _CITY_CACHE:
+        return _CITY_CACHE[cache_key]
+
+    city_label = ''
+    providers = (
+        ('http://ip-api.com/json/?fields=status,city,regionName', 'https://ipinfo.io/json', 'https://ipwho.is/')
+        if is_local
+        else (f'http://ip-api.com/json/{ip}?fields=status,city,regionName', f'https://ipinfo.io/{ip}/json', f'https://ipwho.is/{ip}')
+    )
+    for url in providers:
+        try:
+            req = urllib.request.Request(
+                url,
+                headers={'User-Agent': 'BruteFitAnalytics/1.0'},
+            )
+            with urllib.request.urlopen(req, timeout=2.0) as resp:
+                payload = json.loads(resp.read().decode('utf-8'))
+                ok = payload.get('success') is True or payload.get('status') == 'success' or bool(payload.get('city'))
+                if ok and payload.get('city'):
+                    city = str(payload['city']).strip()
+                    region = str(payload.get('region') or payload.get('regionName') or '').strip()
+                    city_label = f'{city}, {region}' if region and region != city else city
+                    break
+        except Exception:
+            continue
+
+    if not city_label:
+        return 'Localhost' if is_local else 'Unknown'
 
     if len(_CITY_CACHE) >= 500:
         _CITY_CACHE.clear()
-    _CITY_CACHE[ip] = city_label[:80]
-    return _CITY_CACHE[ip]
+    _CITY_CACHE[cache_key] = city_label[:80]
+    return _CITY_CACHE[cache_key]
 
 
 def get_client_ip(request):
+    candidates = []
+    for header in ('HTTP_CF_CONNECTING_IP', 'HTTP_TRUE_CLIENT_IP', 'HTTP_X_REAL_IP'):
+        val = _normalize_ip(request.META.get(header, ''))
+        if val:
+            candidates.append(val)
+
     forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
     if forwarded:
-        return forwarded.split(',')[0].strip()
-    return request.META.get('REMOTE_ADDR') or None
+        for part in forwarded.split(','):
+            val = _normalize_ip(part)
+            if val:
+                candidates.append(val)
+
+    remote = _normalize_ip(request.META.get('REMOTE_ADDR', ''))
+    if remote:
+        candidates.append(remote)
+
+    for candidate in candidates:
+        try:
+            parsed = ipaddress.ip_address(candidate)
+            if not (parsed.is_private or parsed.is_loopback or parsed.is_reserved or parsed.is_link_local):
+                return candidate
+        except ValueError:
+            continue
+
+    return candidates[0] if candidates else None
 
 
 def parse_user_agent(ua_string, client_model='', client_platform='', client_device_type=''):

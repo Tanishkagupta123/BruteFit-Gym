@@ -58,7 +58,7 @@ describe('formValidation utilities (Unit)', () => {
 
     it('validates phone numbers cleanly', () => {
       expect(validatePhoneField('')).toBe('Please enter your phone number')
-      expect(validatePhoneField('12345')).toBe('Use 10 digits or 12 digits with 91')
+      expect(validatePhoneField('12345')).toBe('Enter a valid 10-digit mobile number')
       expect(validatePhoneField('+91 98114 55290')).toBe('')
     })
 
@@ -66,6 +66,9 @@ describe('formValidation utilities (Unit)', () => {
       expect(validateEmailField('', { required: true })).toBe('Please enter your email address')
       expect(validateEmailField('', { required: false })).toBe('')
       expect(validateEmailField('rashiasgroup.net.in')).toBe(
+        'Enter a valid email (e.g. name@domain.com)',
+      )
+      expect(validateEmailField('rasjlkasdlkas@.gamil.com.')).toBe(
         'Enter a valid email (e.g. name@domain.com)',
       )
       expect(validateEmailField('rashi@brutefit.in')).toBe('')
@@ -81,7 +84,7 @@ describe('formValidation utilities (Unit)', () => {
       })
       expect(errors).toEqual({
         name: 'Name must be at least 2 characters',
-        phone: 'Use 10 digits or 12 digits with 91',
+        phone: 'Enter a valid 10-digit mobile number',
         email: 'Enter a valid email (e.g. name@domain.com)',
       })
     })

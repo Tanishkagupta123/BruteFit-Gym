@@ -5,6 +5,7 @@ import tempfile
 
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from django.utils import timezone
@@ -32,6 +33,7 @@ User = get_user_model()
 
 class BackendApiFlowTests(APITestCase):
     def setUp(self):
+        cache.clear()
         self.admin_user = User.objects.create_user(
             username='gym-admin',
             email='admin@example.com',

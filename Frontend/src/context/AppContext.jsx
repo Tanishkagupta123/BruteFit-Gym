@@ -255,6 +255,12 @@ export function AppProvider({ children }) {
     setIsAdminAuthenticated(false)
   }, [])
 
+  useEffect(() => {
+    const handleExpired = () => setIsAdminAuthenticated(false)
+    window.addEventListener('brutefit-admin-expired', handleExpired)
+    return () => window.removeEventListener('brutefit-admin-expired', handleExpired)
+  }, [])
+
   const pushToast = useCallback((message, variant = 'lime') => {
     const id = `${Date.now()}-${Math.floor(Math.random() * 10000)}`
     setToasts([{ id, message, variant }])

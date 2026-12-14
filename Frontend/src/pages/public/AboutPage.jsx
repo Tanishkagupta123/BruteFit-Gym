@@ -125,7 +125,7 @@ export default function AboutPage() {
             </div>
           </BruteReveal>
 
-          <div className="flex flex-col justify-start gap-6 lg:col-span-7">
+          <div className="flex flex-col justify-between gap-6 lg:col-span-7">
             <BruteReveal>
               <div className="font-condensed text-xs font-bold uppercase tracking-widest text-[#292929]">
                 OUR TRAINING CODE
@@ -133,7 +133,7 @@ export default function AboutPage() {
               <h2 className="mt-1 font-display text-3xl uppercase sm:text-4xl">THREE PILLARS OF BRUTE|FIT</h2>
             </BruteReveal>
 
-            <div className="grid gap-4 lg:gap-8">
+            <div className="flex flex-1 flex-col justify-between gap-4 lg:gap-5">
               {ABOUT_PILLARS.map((pillar, idx) => (
                 <motion.div
                   key={pillar.code}
@@ -142,7 +142,7 @@ export default function AboutPage() {
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.48, delay: idx * 0.1, ease: EASE_INDUSTRIAL }}
                   whileHover={{ x: -3, y: -4 }}
-                  className="group flex items-start gap-5 border-4 border-[#050505] bg-[#FFFFFF] p-5 shadow-[5px_5px_0_#050505] transition-shadow duration-200 hover:shadow-[8px_8px_0_#B6FF00] lg:min-h-32 lg:items-center"
+                  className="group flex flex-1 items-start gap-5 border-4 border-[#050505] bg-[#FFFFFF] p-5 shadow-[5px_5px_0_#050505] transition-shadow duration-200 hover:shadow-[8px_8px_0_#B6FF00] lg:items-center"
                 >
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center border-2 border-[#050505] bg-[#B6FF00] font-display text-2xl text-[#050505] transition-colors duration-200 group-hover:bg-[#050505] group-hover:text-[#B6FF00]">
                     {pillar.code}
